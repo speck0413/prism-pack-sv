@@ -208,10 +208,17 @@ note = "Block tickets wait until this is answered."
 
 [[questions]]
 key = "sv_lint"
-ask = "How do you lint? A command (SpyGlass, Ascent, Questa Lint, a Makefile target), or leave empty for the bundled Verible."
+ask = "Your lint or post-code-edit command (it runs after every RTL change)? Strictness lives in that command: it fails the step only by exiting non-zero. Empty uses the bundled Verible."
 kind = "commands"
 required = false
 default = "bundled Verible"
+
+[[questions]]
+key = "sv_logs"
+ask = "Do your tools write logs to files rather than stdout? The paths or globs, relative to the worktree (e.g. build/**/*.log), or none. They go on those commands as logs = [...], so agents can grep them."
+kind = "paths"
+required = false
+default = ""
 
 [[questions]]
 key = "sv_elab"

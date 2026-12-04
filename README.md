@@ -50,21 +50,25 @@ command is shown back and confirmed before it is stored. An empty answer uses th
 | 1 | What sets up your tools (module load, licence variables)? | nothing added |
 | 2 | Testbench style: UVM, cocotb or plain SystemVerilog | plain |
 | 3 | Command that compiles and runs one block's quick tests | **required**: block tickets wait |
-| 4 | How do you lint? | bundled Verible |
-| 5 | How do you elaborate? | bundled slang |
-| 6 | How do you run CDC and RDC? | the pack lists every crossing and fails until a person approves the list |
-| 7 | Quick synthesis command? | skipped, and the skip is listed |
-| 8 | Formal command? | skipped, and the skip is listed |
-| 9 | Regression smoke command (the same simulator as the long run) | **required** for regression tickets |
-| 10 | Who runs the long simulation: PRISM on this machine, or you? | you (`sv-regression-manual`) |
-| 11 | If PRISM: the command and the longest it may run | 7 days |
-| 12 | Coverage merge and report command, and the target | skipped, and the skip is listed |
-| 13 | Synthesis-and-timing command, and where its reports land | sign-off waits |
+| 4 | Your lint or post-code-edit command (strictness lives in that command) | bundled Verible |
+| 5 | Where do your tools write logs, if not to stdout? (`logs = [...]` on the command) | stdout only |
+| 6 | How do you elaborate? | bundled slang |
+| 7 | How do you run CDC and RDC? | the pack lists every crossing and fails until a person approves the list |
+| 8 | Quick synthesis command? | skipped, and the skip is listed |
+| 9 | Formal command? | skipped, and the skip is listed |
+| 10 | Regression smoke command (the same simulator as the long run) | **required** for regression tickets |
+| 11 | Who runs the long simulation: PRISM on this machine, or you? | you (`sv-regression-manual`) |
+| 12 | If PRISM: the command and the longest it may run | 7 days |
+| 13 | Coverage merge and report command, and the target | skipped, and the skip is listed |
+| 14 | Synthesis-and-timing command, and where its reports land | sign-off waits |
 
 Your commands may use `SV_BLOCK`, `SV_TOP`, `SV_RTL_F`, `SV_STUB_F`, `SV_TB_F`, `SV_BUILD` and
 `SV_PACK`; the first step of every command is the ticket env (`prism pack run sv ticket-env`),
-which sets them from the ticket's owned paths and puts `tools/bin` on `PATH`. A command must exit
-non-zero when it finds a problem or a test fails.
+which sets them from the ticket's owned paths and puts `tools/bin` on `PATH`. A gate passes or
+fails on its command's exit code only, so a command must exit non-zero when it finds a problem or
+a test fails; how strict a check is lives in your command, not in the pack. PRISM saves each
+command's full output to disk; a tool that writes its own log files names them with
+`{ command = "...", logs = ["build/**/*.log"] }` in `prism.config.toml`, and agents grep them.
 
 ## The flows
 
