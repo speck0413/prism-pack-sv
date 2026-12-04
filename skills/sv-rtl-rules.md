@@ -14,4 +14,4 @@
 12. No combinational loops. No delays (`#`) in RTL.
 13. Name state machines with an enum type, and give each a reset state and a default transition.
 14. Instantiate by port name (`.a(a)`), never by position, and connect or tie off every port.
-15. No inline lint suppressions (`lint_off`, `waive`, `spyglass disable` and the like). Fix the finding. A waiver is a person's decision in `waivers/`.
+15. No inline lint suppressions (`lint_off`, `waive` and the like). Fix the finding. A waiver is a person's decision in `waivers/`.
