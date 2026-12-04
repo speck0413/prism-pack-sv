@@ -380,3 +380,61 @@ used_by = "sv_elab, sv_tb_compile"
 tool = "verilator"
 blocking = false
 note = "Optional extra lint (`verilator --lint-only -Wall`). The pack never bundles Verilator."
+
+# --- Fixtures for `prism pack check`: real tool logs recorded from slang, Verible and Verilator on the
+# seeded-bug designs in tests/fixtures/rtl (copies in fixtures/, which scripts/package.sh ships). ---
+[[fixture]]
+name = "a slang elaboration of the clean counter"
+kind = "log"
+path = "fixtures/clean-slang.log"
+exit_code = 0
+expect = "clean"
+
+[[fixture]]
+name = "a passing Verilator simulation"
+kind = "log"
+path = "fixtures/clean-sim.log"
+exit_code = 0
+expect = "clean"
+
+[[fixture]]
+name = "a passing evidence file"
+kind = "evidence"
+path = "fixtures/clean-evidence.json"
+exit_code = 0
+expect = "clean"
+
+[[fixture]]
+name = "seeded bug: an undeclared identifier (slang error, exit code 0)"
+kind = "log"
+path = "fixtures/seeded-undeclared-slang.log"
+exit_code = 0
+expect = "findings"
+
+[[fixture]]
+name = "seeded bug: an inferred latch (slang warning)"
+kind = "log"
+path = "fixtures/seeded-latch-slang.log"
+exit_code = 0
+expect = "findings"
+
+[[fixture]]
+name = "seeded bug: an incomplete case (Verible lint)"
+kind = "log"
+path = "fixtures/seeded-verible.log"
+exit_code = 0
+expect = "findings"
+
+[[fixture]]
+name = "seeded bug: a failing assertion in simulation"
+kind = "log"
+path = "fixtures/seeded-sim-fail.log"
+exit_code = 0
+expect = "findings"
+
+[[fixture]]
+name = "seeded bug: a failed CDC evidence file"
+kind = "evidence"
+path = "fixtures/seeded-evidence.json"
+exit_code = 0
+expect = "findings"

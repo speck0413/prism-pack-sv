@@ -99,7 +99,7 @@ fn describe_through_both_transports() {
             && d["protocol_max"].as_u64().unwrap() >= prism_pack_sdk::ABI as u64
     );
     let typed: prism_pack_sdk::Describe = serde_json::from_value(d).unwrap();
-    assert!(typed.extra.contains_key("experts") && typed.extra.contains_key("flows"));
+    assert!(typed.extra.contains_key("experts") && !typed.flows.is_empty());
 }
 
 #[test]
@@ -166,6 +166,7 @@ fn run_through_both_transports() {
     let req = prism_pack_sdk::RunRequest {
         tool: "version".into(),
         args: vec![],
+        ..Default::default()
     };
     let r = both("run", &serde_json::to_value(req).unwrap());
     assert!(r["stdout"].as_str().unwrap().starts_with("sv pack 0.1.0"));

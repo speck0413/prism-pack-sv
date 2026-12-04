@@ -1,0 +1,8 @@
+tests/fixtures/rtl/latch.sv:8:13: warning: latch inferred for 'q' because it is not assigned on all control paths [-Winferred-latch]
+    if (en) q = d;
+            ^
+Top level design units:
+    latch
+
+
+Build succeeded: 0 errors, 1 warning

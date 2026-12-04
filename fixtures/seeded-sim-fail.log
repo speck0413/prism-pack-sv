@@ -1,0 +1,3 @@
+[5] %Error: tb_fail.sv:14: Assertion failed in tb_fail.a_never_three: assertion a_never_three failed
+%Error: tests/fixtures/sim/tb_fail.sv:14: Verilog $stop
+Aborting...
