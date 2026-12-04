@@ -18,27 +18,53 @@ Version 0.1.0 is a first cut: see "Not in v0".
 
 ## Install
 
+Linux x86_64 only. Download `prism-pack-sv-<tag>-linux-x86_64.tar.gz` from the releases page (its
+`.sha256` file is next to it) and unpack it into a packs folder PRISM discovers, so the pack is a
+folder named `sv` (the folder name must equal the pack id):
+
 ```sh
-scripts/fetch-tools.sh     # Verible and slang into tools/bin (SHA-256 checked; nothing system-wide)
-scripts/package.sh         # builds the release library and assembles dist/sv/
-cp -r dist/sv <prism exe dir>/packs/sv      # or into your per-user packs folder
-prism pack list            # shows: sv 0.1.0 (... not approved yet)
+cd <folder holding the prism executable>/packs   # or ~/.local/share/prism/packs (or $PRISM_PACKS_DIR)
+tar -xzf prism-pack-sv-<tag>-linux-x86_64.tar.gz   # creates sv/
+prism pack check sv        # the conformance suite; every line must say PASS
+prism pack approve sv      # a person approves it (see below)
+prism pack list            # shows: sv 0.1.0
 ```
 
-`prism pack list` finds packs in `<prism exe dir>/packs/<id>/`, in `$PRISM_PACKS_DIR` (else
-`~/.local/share/prism/packs`) and, for data-plus-script packs only, in a project's `.prism/packs/`.
-A native library such as this one is never loaded from a project folder.
-
-`scripts/package.sh` needs a Rust toolchain and `../prism-starter/crates/prism-pack-sdk` (a path
-dependency in `Cargo.toml`).
+PRISM finds packs in `<prism exe dir>/packs/<id>/`, in the per-user folder (`$PRISM_PACKS_DIR`, else
+`$XDG_DATA_HOME/prism/packs`, else `~/.local/share/prism/packs`) and, for data-plus-script packs
+only, in a project's `.prism/packs/`. A native library such as this one is never loaded from a
+project folder. `prism pack check` takes a folder, so run it where `sv/` is (or give the path).
 
 ### Approval
 
-A pack runs code on your computer as you, so PRISM runs it only after a person approves it. Run
-`prism pack approve sv` in a terminal (it shows the SHA-256 of the whole folder and asks you to
-type `yes`), or press Approve in Settings. Any change to the folder (an update, or an AI editing
-its own files) changes the hash and asks again. An agent's shell cannot approve: there is no
-terminal. A pack that an AI wrote or changed always needs a person to approve the new hash.
+A native pack runs code on your computer as you, so PRISM runs it only after a person approves it,
+**both when it is installed and again after every change**. Run `prism pack approve sv` in a
+terminal (it shows the SHA-256 of the whole folder and asks you to type `yes`), or press Approve in
+Settings. Any change to the folder (an update, or an AI editing its own files) changes the hash and
+asks again; until then PRISM behaves as if the pack were not installed. An agent's shell cannot
+approve: there is no terminal.
+
+## Building
+
+```sh
+scripts/fetch-tools.sh     # Verible and slang into tools/bin (SHA-256 checked; nothing system-wide)
+scripts/package.sh         # builds the release library and assembles dist/sv/
+```
+
+`Cargo.toml` takes `prism-pack-sdk` from the PRISM repository at a release tag. To build against a
+local PRISM checkout instead (next to this one, say), add an untracked `.cargo/config.toml`
+(`.gitignore` lists it):
+
+```toml
+[patch."https://github.com/speck0413/prism-orchestrator"]
+prism-pack-sdk = { path = "../prism-starter/crates/prism-pack-sdk" }
+```
+
+or pass the same once with `cargo build --config 'patch."https://github.com/speck0413/prism-orchestrator".prism-pack-sdk.path="<checkout>/crates/prism-pack-sdk"'`.
+
+A tag `v*` runs `.github/workflows/release.yml`: build and test on Ubuntu with the pinned tools,
+`scripts/package.sh`, and a tarball of `dist/sv` with its SHA-256 on a GitHub release (a tag with a
+hyphen makes a prerelease). Every push runs `ci.yml`: fmt, clippy and tests.
 
 ## Setup questions
 

@@ -1,0 +1,43 @@
+name: release
+
+# On a tag `v*`: build the pack on Linux, test it with the pinned tools, package dist/sv with
+# scripts/package.sh and attach a tarball to a GitHub release. A tag with a hyphen
+# (v0.2.0-rc.1) makes a prerelease.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Fetch the pinned Verible and slang (SHA-256 checked)
+        run: sh scripts/fetch-tools.sh
+      - name: Test
+        run: cargo test
+      - name: Package dist/sv
+        run: sh scripts/package.sh
+      - name: Tarball
+        id: tarball
+        run: |
+          name="prism-pack-sv-${GITHUB_REF_NAME}-linux-x86_64.tar.gz"
+          tar -C dist -czf "$name" sv
+          sha256sum "$name" > "$name.sha256"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.tarball.outputs.name }}
+        run: |
+          pre=""
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" "$NAME" "$NAME.sha256" \
+            --title "sv pack $GITHUB_REF_NAME" \
+            --notes "Linux x86_64 only. Unpack into the \`packs\` folder next to the prism executable (or your per-user packs folder, \`~/.local/share/prism/packs\`) so the pack is \`packs/sv/\`; in that folder run \`prism pack check sv\`, then \`prism pack approve sv\`." \
+            $pre

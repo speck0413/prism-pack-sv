@@ -15,7 +15,9 @@ name = "sv-pack"
 path = "src/main.rs"
 
 [dependencies]
-prism-pack-sdk = { path = "../prism-starter/crates/prism-pack-sdk" }
+# Pinned to a PRISM release tag. To build against a local PRISM checkout instead, see
+# "Building" in README.md (a `[patch]` in an untracked .cargo/config.toml).
+prism-pack-sdk = { git = "https://github.com/speck0413/prism-orchestrator", tag = "v0.1.0-rc.5" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml = "0.8"
