@@ -1,0 +1,382 @@
+# The `sv` pack: SystemVerilog for ASIC, Linux. This file is read twice:
+#   * by PRISM's pack discovery: `id`, `version`, `native` (or `sidecar`) and `timeout_secs`;
+#   * by the pack itself, which compiles it in and returns it from `describe` as the manifest.
+# Every path below is relative to this folder. Prompts are markdown files (`agents/`, `skills/`,
+# `prompts/`); nothing a model reads is written in Rust.
+
+id = "sv"
+version = "0.1.0"
+native = "libsv_pack.so"
+timeout_secs = 60
+
+protocol_min = 1
+protocol_max = 1
+summary = "SystemVerilog for ASIC (Linux): spec, block, bug-fix, coverage, integration, regression and sign-off flows, with every tool a command you configure."
+platform = { os = ["linux"], target = "asic" }
+
+# --- Experts. A pack names tiers, never models: fast, planning, high_stakes. -------------------
+# `agents` are the files in agents/ (one per step the expert runs); `skills` are appended to the
+# step prompt. `base_role` keeps PRISM's special cases working.
+
+[[experts]]
+id = "sv.architect"
+label = "Architect"
+tier = "high_stakes"
+base_role = "implement"
+agents = ["sv-architect.md"]
+skills = ["sv-contract.md", "sv-vplan.md"]
+flows = ["sv-spec"]
+
+[[experts]]
+id = "sv.spec_reviewer"
+label = "Spec reviewer"
+tier = "high_stakes"
+base_role = "spec_review"
+agents = ["sv-spec-reviewer.md"]
+skills = ["sv-contract.md", "sv-vplan.md"]
+flows = ["sv-spec"]
+
+[[experts]]
+id = "sv.verif_author"
+label = "Verification author"
+tier = "planning"
+base_role = "test_author"
+also_base_roles = ["implement"]
+agents = ["sv-verif-author.md", "sv-verif-strengthen.md", "sv-bug-reproducer.md", "sv-coverage-author.md"]
+skills = ["sv-contract.md", "sv-sva.md", "sv-vplan.md", "tb-plain.md"]
+# Exactly one bench-style skill is installed; setup picks it. The others stay in skills/.
+skill_choices = { tb_style = { uvm = "tb-uvm.md", cocotb = "tb-cocotb.md", plain = "tb-plain.md" } }
+flows = ["sv-block", "sv-block-mc", "sv-bugfix", "sv-coverage"]
+
+[[experts]]
+id = "sv.rtl_author"
+label = "RTL author (one clock)"
+tier = "fast"
+base_role = "implement"
+agents = ["sv-rtl-author.md"]
+skills = ["sv-contract.md", "sv-rtl-rules.md"]
+flows = ["sv-block"]
+
+[[experts]]
+id = "sv.rtl_author_mc"
+label = "RTL author (several clocks)"
+tier = "planning"
+base_role = "implement"
+agents = ["sv-rtl-author-mc.md"]
+skills = ["sv-contract.md", "sv-rtl-rules.md", "sv-cdc-rules.md"]
+flows = ["sv-block-mc"]
+
+[[experts]]
+id = "sv.debugger"
+label = "Debugger"
+tier = "planning"
+base_role = "debug"
+also_base_roles = ["implement"]
+agents = ["sv-debugger.md", "sv-bug-fixer.md"]
+skills = ["sv-contract.md", "sv-rtl-rules.md", "sv-wave.md"]
+flows = ["sv-block", "sv-block-mc", "sv-bugfix", "sv-integration"]
+
+[[experts]]
+id = "sv.design_reviewer"
+label = "Design reviewer"
+tier = "planning"
+base_role = "qa"
+agents = ["sv-design-reviewer.md", "sv-coverage-reviewer.md"]
+skills = ["sv-contract.md", "sv-rtl-rules.md"]
+flows = ["sv-block", "sv-coverage"]
+
+[[experts]]
+id = "sv.design_reviewer_mc"
+label = "Design reviewer (several clocks, integration, bug fixes)"
+tier = "high_stakes"
+base_role = "qa"
+agents = ["sv-design-reviewer.md", "sv-integration-reviewer.md", "sv-bugfix-reviewer.md"]
+skills = ["sv-contract.md", "sv-rtl-rules.md", "sv-cdc-rules.md"]
+flows = ["sv-block-mc", "sv-bugfix", "sv-integration"]
+
+[[experts]]
+id = "sv.integrator"
+label = "Integrator"
+tier = "planning"
+base_role = "implement"
+agents = ["sv-integrator.md"]
+skills = ["sv-contract.md", "sv-cdc-rules.md"]
+flows = ["sv-integration"]
+
+[[experts]]
+id = "sv.triage"
+label = "Triage"
+tier = "planning"
+base_role = "triage"
+also_base_roles = ["qa"]
+agents = ["sv-triage.md", "sv-regression-report.md"]
+skills = ["sv-wave.md", "sv-vplan.md"]
+flows = ["sv-regression", "sv-regression-manual"]
+
+[[experts]]
+id = "sv.timing"
+label = "Timing triage"
+tier = "planning"
+base_role = "triage"
+agents = ["sv-timing-triage.md"]
+skills = []
+flows = ["sv-signoff"]
+
+# --- Flows: one workflow folder each. Setup renders their {{placeholders}} from the answers. ----
+
+[[flows]]
+id = "sv-spec"
+folder = "workflows/sv-spec"
+ticket_kind = "skeleton"
+summary = "Micro-architecture, contract and verification plan for one block; a person approves."
+
+[[flows]]
+id = "sv-block"
+folder = "workflows/sv-block"
+default = true
+ticket_kind = "component"
+summary = "A single-clock block: bench first (it must fail on the empty stub), RTL, static checks, simulation, seeded bugs, review."
+
+[[flows]]
+id = "sv-block-mc"
+folder = "workflows/sv-block-mc"
+ticket_kind = "component"
+summary = "As sv-block for a block with two or more clocks or resets, with CDC/RDC as a blocking check."
+
+[[flows]]
+id = "sv-bugfix"
+folder = "workflows/sv-bugfix"
+ticket_kind = "component"
+summary = "A bug that escaped: a reproducer that fails first, the fix, and the cheaper check that should have caught it."
+
+[[flows]]
+id = "sv-coverage"
+folder = "workflows/sv-coverage"
+ticket_kind = "component"
+summary = "Close named coverage holes with tests; never an exclusion."
+
+[[flows]]
+id = "sv-integration"
+folder = "workflows/sv-integration"
+ticket_kind = "integration"
+summary = "Connect finished blocks by contract, check connectivity and crossings, one smoke test."
+
+[[flows]]
+id = "sv-regression"
+folder = "workflows/sv-regression"
+ticket_kind = "integration"
+summary = "Preflight, smoke on the long run's simulator, Launch, the long run by PRISM, read-back, report."
+installed_when = { long_run = "prism" }
+
+[[flows]]
+id = "sv-regression-manual"
+folder = "workflows/sv-regression-manual"
+ticket_kind = "integration"
+summary = "As sv-regression, but you run the long simulation and press Results are in."
+installed_when = { long_run = "me" }
+
+[[flows]]
+id = "sv-signoff"
+folder = "workflows/sv-signoff"
+ticket_kind = "integration"
+summary = "Synthesis with real constraints, timing, a checklist built from evidence, and your signature."
+
+# --- Setup questions: asked once, stored in .prism/sv/setup.toml, each command confirmed. ------
+
+[[questions]]
+key = "sv_env"
+ask = "What sets up your tools (module load, licence variables)? One shell command, or leave empty."
+kind = "command"
+required = false
+default = ""
+
+[[questions]]
+key = "tb_style"
+ask = "Testbench style: uvm, cocotb or plain SystemVerilog?"
+kind = "choice"
+choices = ["uvm", "cocotb", "plain"]
+required = false
+default = "plain"
+
+[[questions]]
+key = "sv_sim_quick"
+ask = "Command that compiles and runs one block's quick tests with assertions on (it must exit non-zero when a test fails and honour SV_RTL_F)."
+kind = "command"
+also_sets = ["sv_sim_stub", "sv_sim_ticket_tests"]
+required = true
+note = "Block tickets wait until this is answered."
+
+[[questions]]
+key = "sv_lint"
+ask = "How do you lint? A command (SpyGlass, Ascent, Questa Lint, a Makefile target), or leave empty for the bundled Verible."
+kind = "commands"
+required = false
+default = "bundled Verible"
+digest_kind = "log"
+
+[[questions]]
+key = "sv_elab"
+ask = "How do you elaborate? A command, or leave empty for the bundled slang."
+kind = "commands"
+also_sets = ["sv_tb_compile"]
+required = false
+default = "bundled slang"
+digest_kind = "log"
+
+[[questions]]
+key = "sv_cdc"
+ask = "How do you run CDC and RDC? A command, or leave empty: the pack then lists every crossing and fails until you approve the list."
+kind = "commands"
+required = false
+default = "crossing list a person approves"
+
+[[questions]]
+key = "sv_synth_check"
+ask = "Quick synthesis command (your tool in a fast mode, or yosys)? Empty means skipped, and the skip is listed."
+kind = "commands"
+required = false
+default = "skipped and listed"
+
+[[questions]]
+key = "sv_formal"
+ask = "Formal command (JasperGold, VC Formal, Questa Formal, SymbiYosys)? Empty means skipped, and the skip is listed."
+kind = "commands"
+required = false
+default = "skipped and listed"
+
+[[questions]]
+key = "sv_sim_smoke"
+ask = "Regression smoke command: the SAME simulator, build and options as the long run, one seed, capped cycles."
+kind = "command"
+also_sets = ["sv_sim_top_smoke"]
+required = true
+note = "Regression tickets wait until this is answered."
+
+[[questions]]
+key = "long_run"
+ask = "Who runs the long simulation: PRISM on this machine, or you by hand (you press Results are in)?"
+kind = "choice"
+choices = ["prism", "me"]
+required = false
+default = "me"
+
+[[questions]]
+key = "sv_sim_long"
+ask = "If PRISM runs it: the command, and the longest it may run (hours)."
+kind = "command"
+required = false
+default = ""
+only_when = { long_run = "prism" }
+timeout_hours_default = 168
+
+[[questions]]
+key = "sv_cov_merge"
+ask = "Coverage merge and text report command, and the coverage target (percent). Empty means no coverage gate, and that is listed."
+kind = "commands"
+required = false
+default = "skipped and listed"
+
+[[questions]]
+key = "sv_synth_sta"
+ask = "Synthesis with real constraints plus static timing: the command, and where the reports land."
+kind = "command"
+required = false
+default = ""
+note = "Sign-off waits until this is answered."
+
+# --- Prompt fragments (markdown) and vocabulary for planning. ---------------------------------
+
+[planner]
+fragments = ["prompts/planner.md"]
+interview = ["prompts/interview.md"]
+
+[layers]
+Specification = ["Spec", "Interface", "Register map"]
+Design = ["Datapath", "Control", "Clocking", "Reset", "Memory"]
+Verification = ["Bench", "Checkers", "Coverage", "Formal"]
+Implementation = ["Constraints", "Synthesis"]
+Assembly = ["Integration"]
+# A block ticket names at least one Design layer and one Verification layer.
+required_groups = ["Design", "Verification"]
+
+[domains]
+# Plan lint assigns a ticket's domain and flow from the files it owns.
+globs = ["rtl/**", "tb/**", "formal/**", "spec/**", "verif/**", "syn/**", "waivers/**"]
+owned_paths = { sv-block = ["rtl/<block>/**", "tb/<block>/**", "formal/<block>/**"], sv-spec = ["spec/<block>/**"], sv-integration = ["rtl/top/**", "tb/top/**"] }
+reviewer_owned = ["waivers/**"]
+
+# --- Gate lint: inline suppressions are forbidden in owned files; waivers live in waivers/. -----
+# Case-insensitive substrings. The `no-inline-waivers` tool checks the same list.
+
+[gate_lint]
+globs = ["rtl/**/*.sv", "rtl/**/*.svh", "rtl/**/*.v", "tb/**/*.sv", "tb/**/*.svh", "formal/**/*.sv", "formal/**/*.sva"]
+patterns = [
+  "lint_off", "lint_on",
+  "verilog_lint: waive", "verilog_lint:waive",
+  "spyglass disable", "spyglass_off", "spyglass_on",
+  "svlint off", "svlint on",
+  "synopsys lint", "pragma lint",
+  "ascent lint", "verilator coverage_off",
+]
+message = "Inline lint suppressions are not allowed. Fix the finding, or ask a person to add a waiver to waivers/."
+
+# --- Evidence per step: files the digest reads and the ticket's Details lists. -----------------
+
+[evidence."sv-spec.draft"]
+files = ["spec/<block>/uarch.md", "spec/<block>/contract.toml", "spec/<block>/vplan.toml", "spec/<block>/brief.md", "rtl/<block>/<block>_stub.sv"]
+[evidence."sv-spec.spec_checks"]
+files = [".prism/sv/evidence/contract-lint.json", ".prism/sv/evidence/vplan-lint.json"]
+[evidence."sv-block.bench"]
+files = ["tb/<block>/**", "formal/<block>/**", ".prism/sv/evidence/vplan-check.json"]
+[evidence."sv-block.lint"]
+files = ["build/sv/<block>/lint.log"]
+digest = "log"
+[evidence."sv-block.elaborate"]
+files = ["build/sv/<block>/elab.log", "build/sv/<block>/ast.json"]
+digest = "log"
+[evidence."sv-block.synth_check"]
+files = [".prism/sv/evidence/synth_check.json"]
+digest = "evidence"
+[evidence."sv-block.cdc"]
+files = [".prism/sv/evidence/single-domain-check.json"]
+digest = "evidence"
+[evidence."sv-block.bringup"]
+files = ["build/sv/<block>/sim.log"]
+digest = "log"
+[evidence."sv-block.formal"]
+files = ["build/sv/<block>/formal.log", ".prism/sv/evidence/formal.json"]
+digest = "log"
+[evidence."sv-block.qualify_bench"]
+files = ["build/sv/<block>/mutants/*/DESCRIPTION"]
+[evidence."sv-block-mc.cdc"]
+files = ["build/sv/<block>/crossings.txt", "waivers/crossings.toml"]
+[evidence."sv-bugfix.review"]
+files = ["spec/<block>/escapes.md"]
+[evidence."sv-integration.connectivity"]
+files = ["build/sv/top/connect.txt"]
+[evidence."sv-regression.smoke"]
+files = [".prism/sv/launch-brief.md"]
+digest = "brief"
+[evidence."sv-regression.readback"]
+files = ["verif/reports/readback.json"]
+[evidence."sv-signoff.checklist"]
+files = [".prism/sv/signoff.md"]
+
+# --- Tools the pack bundles (scripts/fetch-tools.sh) and the defaults that use them. -------------
+
+[[bundled_tools]]
+name = "verible"
+version = "v0.0-4306-g230db676"
+licence = "Apache-2.0"
+used_by = "sv_lint"
+
+[[bundled_tools]]
+name = "slang"
+version = "v12.2"
+licence = "MIT"
+used_by = "sv_elab, sv_tb_compile"
+
+[[prechecks]]
+tool = "verilator"
+blocking = false
+note = "Optional extra lint (`verilator --lint-only -Wall`). The pack never bundles Verilator."

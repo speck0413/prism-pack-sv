@@ -1,0 +1,31 @@
+[package]
+name = "prism-pack-sv"
+version = "0.1.0"
+edition = "2021"
+description = "SystemVerilog (ASIC) domain pack for PRISM"
+license = "MIT"
+publish = false
+
+[lib]
+name = "sv_pack"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "sv-pack"
+path = "src/main.rs"
+
+[dependencies]
+prism-pack-sdk = { path = "../prism-starter/crates/prism-pack-sdk" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+regex = "1"
+
+[dev-dependencies]
+libloading = "0.9"
+tempfile = "3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
