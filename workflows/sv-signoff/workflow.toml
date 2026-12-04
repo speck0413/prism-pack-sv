@@ -1,0 +1,65 @@
+id = "sv-signoff"
+name = "SystemVerilog sign-off"
+description = "Synthesis with real constraints, timing, a checklist built from earlier evidence, and your signature."
+best_for = "The last ticket of a milestone."
+attribution_note = "Part of the sv domain pack. Designed for PRISM; nothing is taken from an outside source."
+
+[source]
+title = "PRISM sv pack"
+
+[[parameters]]
+name = "sv_env"
+type = "command"
+description = "Sets the per-ticket variables and tool paths. Add your site setup here (module load, license variables)."
+default = 'eval "$(prism pack run sv ticket-env)"'
+optional = true
+
+[[parameters]]
+name = "sv_synth_sta"
+type = "command"
+description = "Synthesis with the real constraints (.sdc) and library, followed by static timing analysis, writing timing and area reports."
+default = "prism pack run sv need synthesis-and-sta"
+optional = true
+
+[state_machines.implementation]
+policy = "back_any_forward_one"
+
+[[state_machines.implementation.states]]
+id = "synth_sta"
+kind = "commands"
+label = "Synthesis and timing"
+on_fail = "timing_triage"
+max_rounds = 2
+on_exhausted = "planner"
+# 24 hours.
+timeout_secs = 86400
+required_commands = [
+  { command = "{{sv_env}} && {{sv_synth_sta}}", heavy = true },
+  "prism pack run sv sta-check",
+]
+
+[[state_machines.implementation.states]]
+id = "checklist"
+kind = "commands"
+label = "Build the sign-off checklist"
+on_fail = "timing_triage"
+max_rounds = 2
+on_exhausted = "human"
+timeout_secs = 600
+required_commands = ["prism pack run sv signoff-checklist --require-complete"]
+
+[[state_machines.implementation.states]]
+id = "sign_off"
+kind = "human_gate"
+label = "Sign off"
+on_fail = "timing_triage"
+description = "Read .prism/sv/signoff.md: one line per check (lint, CDC and RDC, formal, regression pass rate, coverage against the plan, timing slack, area), every waiver with who approved it, every skipped check, and the open bug tickets. Approve only if you would hand this design on."
+
+[[state_machines.implementation.states]]
+id = "timing_triage"
+label = "Triage timing and checklist gaps"
+role = "triage"
+expert = "sv.timing"
+agent_spec = ".prism/agents/sv-timing-triage.md"
+rework_target = true
+resumable = true

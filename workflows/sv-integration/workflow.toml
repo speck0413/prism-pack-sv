@@ -1,0 +1,133 @@
+id = "sv-integration"
+name = "SystemVerilog integration"
+description = "Connect finished blocks by contract; check connectivity, crossings, synthesis and one smoke test."
+best_for = "Assembling blocks into a subsystem or the top."
+attribution_note = "Part of the sv domain pack. Designed for PRISM; nothing is taken from an outside source."
+
+[source]
+title = "PRISM sv pack"
+
+[[parameters]]
+name = "sv_cdc"
+type = "commands"
+description = "CDC and RDC for blocks or tops with two or more clocks. Your site flow (SpyGlass CDC, Questa CDC, Meridian, Conformal). No default tool is bundled: the fallback lists every crossing for a person to approve."
+default = ["prism pack run sv crossings --require-approved"]
+optional = true
+
+[[parameters]]
+name = "sv_elab"
+type = "commands"
+description = "Elaborate the block (or the top named in SV_TOP) with full semantic checks. Leave empty for the bundled slang."
+default = ['sh "$SV_PACK/defaults/elab-slang.sh"']
+optional = true
+
+[[parameters]]
+name = "sv_env"
+type = "command"
+description = "Sets the per-ticket variables and tool paths. Add your site setup here (module load, license variables)."
+default = 'eval "$(prism pack run sv ticket-env)"'
+optional = true
+
+[[parameters]]
+name = "sv_lint"
+type = "commands"
+description = "Lint the block's RTL. Your site flow (SpyGlass, Ascent, Questa Lint, Jasper Superlint, a Makefile target), or leave empty for the bundled Verible lint."
+default = ['sh "$SV_PACK/defaults/lint-verible.sh"']
+optional = true
+
+[[parameters]]
+name = "sv_sim_top_smoke"
+type = "command"
+description = "Top-level smoke test: reset release and one transaction through every connected block."
+default = "prism pack run sv need simulator"
+optional = true
+
+[[parameters]]
+name = "sv_synth_check"
+type = "commands"
+description = "Quick synthesis sanity (generic library, no timing): your synthesis tool in a fast mode, or yosys. No default tool is bundled."
+default = ['prism pack run sv skip synth_check --reason "no quick-synthesis command configured"']
+optional = true
+
+[state_machines.implementation]
+policy = "back_any_forward_one"
+
+[[state_machines.implementation.states]]
+id = "connect"
+label = "Connect the blocks"
+role = "implement"
+expert = "sv.integrator"
+agent_spec = ".prism/agents/sv-integrator.md"
+
+[[state_machines.implementation.states]]
+id = "lint"
+kind = "commands"
+label = "Lint"
+on_fail = "connect"
+timeout_secs = 900
+required_commands = [
+  "prism pack run sv no-inline-waivers",
+  "{{sv_env}} && {{sv_lint}}",
+]
+
+[[state_machines.implementation.states]]
+id = "connectivity"
+kind = "commands"
+label = "Elaborate the top and check every connection"
+on_fail = "connect"
+timeout_secs = 900
+required_commands = [
+  "{{sv_env}} && {{sv_elab}}",
+  "prism pack run sv connect-check",
+]
+
+[[state_machines.implementation.states]]
+id = "cdc"
+kind = "commands"
+label = "CDC and RDC at this level"
+on_fail = "connect"
+timeout_secs = 7200
+required_commands = [{ command = "{{sv_env}} && {{sv_cdc}}", heavy = true }]
+
+[[state_machines.implementation.states]]
+id = "synth_check"
+kind = "commands"
+label = "Quick synthesis"
+on_fail = "connect"
+timeout_secs = 3600
+required_commands = [{ command = "{{sv_env}} && {{sv_synth_check}}", heavy = true }]
+
+[[state_machines.implementation.states]]
+id = "top_smoke"
+kind = "commands"
+label = "Top-level smoke test"
+on_fail = "debug"
+max_rounds = 4
+on_exhausted = "planner"
+timeout_secs = 3600
+required_commands = [{ command = "{{sv_env}} && {{sv_sim_top_smoke}}", heavy = true }]
+
+[[state_machines.implementation.states]]
+id = "review"
+label = "Integration review"
+role = "qa"
+expert = "sv.design_reviewer_mc"
+agent_spec = ".prism/agents/sv-integration-reviewer.md"
+on_fail = "connect"
+max_rounds = 3
+on_exhausted = "human"
+timeout_secs = 3600
+required_commands = [
+  "{{sv_env}} && {{sv_lint}}",
+  "{{sv_env}} && {{sv_elab}}",
+  "prism pack run sv connect-check",
+  { command = "{{sv_env}} && {{sv_sim_top_smoke}}", heavy = true },
+]
+
+[[state_machines.implementation.states]]
+id = "debug"
+label = "Debug the smoke test"
+role = "debug"
+expert = "sv.debugger"
+agent_spec = ".prism/agents/sv-debugger.md"
+resumable = true

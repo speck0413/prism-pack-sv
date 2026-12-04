@@ -1,0 +1,77 @@
+id = "sv-coverage"
+name = "SystemVerilog coverage closure"
+description = "Tests for named coverage holes; the named points must be hit and nothing may be excluded."
+best_for = "Closing coverage holes reported by a regression."
+attribution_note = "Part of the sv domain pack. Designed for PRISM; nothing is taken from an outside source."
+
+[source]
+title = "PRISM sv pack"
+
+[[parameters]]
+name = "sv_cov_merge"
+type = "commands"
+description = "Merge the coverage databases of the run and write the text report the pack reads."
+default = ['prism pack run sv skip coverage_merge --reason "no coverage merge command configured"']
+optional = true
+
+[[parameters]]
+name = "sv_env"
+type = "command"
+description = "Sets the per-ticket variables and tool paths. Add your site setup here (module load, license variables)."
+default = 'eval "$(prism pack run sv ticket-env)"'
+optional = true
+
+[[parameters]]
+name = "sv_sim_ticket_tests"
+type = "command"
+description = "Run only the tests listed in $SV_BUILD/ticket-tests.list (one test name per line), with coverage on."
+default = "prism pack run sv need simulator"
+optional = true
+
+[[parameters]]
+name = "sv_tb_compile"
+type = "commands"
+description = "Compile and elaborate the testbench against the DUT in SV_RTL_F with your simulator, without running it."
+default = ['sh "$SV_PACK/defaults/tb-compile-slang.sh"']
+optional = true
+
+[state_machines.implementation]
+policy = "back_any_forward_one"
+
+[[state_machines.implementation.states]]
+id = "target"
+label = "Write tests for the named holes"
+role = "implement"
+expert = "sv.verif_author"
+agent_spec = ".prism/agents/sv-coverage-author.md"
+timeout_secs = 900
+required_commands = ["{{sv_env}} && {{sv_tb_compile}}"]
+
+[[state_machines.implementation.states]]
+id = "prove_hit"
+kind = "commands"
+label = "The holes are hit"
+on_fail = "target"
+max_rounds = 4
+on_exhausted = "human"
+timeout_secs = 3600
+required_commands = [
+  { command = "{{sv_env}} && {{sv_sim_ticket_tests}}", heavy = true },
+  "{{sv_env}} && {{sv_cov_merge}}",
+  "prism pack run sv cover-hit --ticket",
+]
+
+[[state_machines.implementation.states]]
+id = "review"
+label = "Review the new tests"
+role = "qa"
+expert = "sv.design_reviewer"
+agent_spec = ".prism/agents/sv-coverage-reviewer.md"
+on_fail = "target"
+max_rounds = 3
+on_exhausted = "human"
+timeout_secs = 1800
+required_commands = [
+  "{{sv_env}} && {{sv_tb_compile}}",
+  { command = "{{sv_env}} && {{sv_sim_ticket_tests}}", heavy = true },
+]

@@ -1,0 +1,143 @@
+id = "sv-regression"
+name = "SystemVerilog regression (PRISM runs it)"
+description = "Preflight, a smoke run on the long run's simulator, a launch gate, the long run, read-back and a report."
+best_for = "A milestone regression that runs on this machine."
+attribution_note = "Part of the sv domain pack. Designed for PRISM; nothing is taken from an outside source."
+
+[source]
+title = "PRISM sv pack"
+
+[[parameters]]
+name = "sv_cdc"
+type = "commands"
+description = "CDC and RDC for blocks or tops with two or more clocks. Your site flow (SpyGlass CDC, Questa CDC, Meridian, Conformal). No default tool is bundled: the fallback lists every crossing for a person to approve."
+default = ["prism pack run sv crossings --require-approved"]
+optional = true
+
+[[parameters]]
+name = "sv_cov_merge"
+type = "commands"
+description = "Merge the coverage databases of the run and write the text report the pack reads."
+default = ['prism pack run sv skip coverage_merge --reason "no coverage merge command configured"']
+optional = true
+
+[[parameters]]
+name = "sv_elab"
+type = "commands"
+description = "Elaborate the block (or the top named in SV_TOP) with full semantic checks. Leave empty for the bundled slang."
+default = ['sh "$SV_PACK/defaults/elab-slang.sh"']
+optional = true
+
+[[parameters]]
+name = "sv_env"
+type = "command"
+description = "Sets the per-ticket variables and tool paths. Add your site setup here (module load, license variables)."
+default = 'eval "$(prism pack run sv ticket-env)"'
+optional = true
+
+[[parameters]]
+name = "sv_lint"
+type = "commands"
+description = "Lint the block's RTL. Your site flow (SpyGlass, Ascent, Questa Lint, Jasper Superlint, a Makefile target), or leave empty for the bundled Verible lint."
+default = ['sh "$SV_PACK/defaults/lint-verible.sh"']
+optional = true
+
+[[parameters]]
+name = "sv_sim_long"
+type = "command"
+description = "The long regression. Used only when PRISM runs it (setup answer: long run = on this machine)."
+default = "prism pack run sv need long-simulation"
+optional = true
+
+[[parameters]]
+name = "sv_sim_smoke"
+type = "command"
+description = "The regression smoke run: the SAME simulator, build and options as the long run, one seed, capped cycles."
+default = "prism pack run sv need simulator"
+optional = true
+
+[state_machines.implementation]
+policy = "back_any_forward_one"
+
+[[state_machines.implementation.states]]
+id = "preflight"
+kind = "commands"
+label = "Every cheap check on the whole design"
+on_fail = "triage"
+max_rounds = 2
+on_exhausted = "planner"
+timeout_secs = 7200
+required_commands = [
+  "prism pack run sv no-inline-waivers",
+  "prism pack run sv waiver-audit",
+  "{{sv_env}} && {{sv_lint}}",
+  "{{sv_env}} && {{sv_elab}}",
+  "prism pack run sv connect-check",
+  "prism pack run sv vplan-check --stage regression",
+  { command = "{{sv_env}} && {{sv_cdc}}", heavy = true },
+]
+
+[[state_machines.implementation.states]]
+id = "smoke"
+kind = "commands"
+label = "Smoke run on the long run's simulator"
+on_fail = "triage"
+max_rounds = 2
+on_exhausted = "planner"
+timeout_secs = 7200
+required_commands = [
+  { command = "{{sv_env}} && {{sv_sim_smoke}}", heavy = true },
+  "prism pack run sv smoke-check",
+  "prism pack run sv launch-brief",
+]
+
+[[state_machines.implementation.states]]
+id = "launch"
+kind = "human_gate"
+label = "Launch the long run"
+on_fail = "triage"
+description = "Read .prism/sv/launch-brief.md: every check with its status (passed, skipped, not applicable), the waivers added since the last run, the estimated run time and disk space from the smoke run, and the exact command. Approve to start the long run."
+
+[[state_machines.implementation.states]]
+id = "long_run"
+kind = "commands"
+label = "Long regression"
+on_fail = "triage"
+max_rounds = 2
+on_exhausted = "planner"
+# 7 days. Runs alone under the heavy gate.
+timeout_secs = 604800
+required_commands = [{ command = "{{sv_env}} && {{sv_sim_long}}", heavy = true }]
+
+[[state_machines.implementation.states]]
+id = "readback"
+kind = "commands"
+label = "Read the results"
+on_fail = "triage"
+max_rounds = 2
+on_exhausted = "planner"
+timeout_secs = 3600
+required_commands = [
+  "{{sv_env}} && {{sv_cov_merge}}",
+  "prism pack run sv readback --require-pass --require-coverage",
+]
+
+[[state_machines.implementation.states]]
+id = "report"
+label = "Regression report"
+role = "qa"
+expert = "sv.triage"
+agent_spec = ".prism/agents/sv-regression-report.md"
+on_fail = "triage"
+max_rounds = 2
+on_exhausted = "human"
+required_commands = ["prism pack run sv readback --require-pass --require-coverage"]
+
+[[state_machines.implementation.states]]
+id = "triage"
+label = "Triage failures"
+role = "triage"
+expert = "sv.triage"
+agent_spec = ".prism/agents/sv-triage.md"
+rework_target = true
+resumable = true

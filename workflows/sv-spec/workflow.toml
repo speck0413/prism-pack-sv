@@ -1,0 +1,62 @@
+id = "sv-spec"
+name = "SystemVerilog spec"
+description = "One architect writes the micro-architecture, contract and verification plan for a block; a reviewer and a person approve them."
+best_for = "Starting a block: nothing is built until its spec is approved."
+attribution_note = "Part of the sv domain pack. Designed for PRISM; nothing is taken from an outside source."
+
+[source]
+title = "PRISM sv pack"
+
+[[parameters]]
+name = "sv_elab"
+type = "commands"
+description = "Elaborate the block (or the top named in SV_TOP) with full semantic checks. Leave empty for the bundled slang."
+default = ['sh "$SV_PACK/defaults/elab-slang.sh"']
+optional = true
+
+[[parameters]]
+name = "sv_env"
+type = "command"
+description = "Sets the per-ticket variables and tool paths. Add your site setup here (module load, license variables)."
+default = 'eval "$(prism pack run sv ticket-env)"'
+optional = true
+
+[state_machines.implementation]
+policy = "back_any_forward_one"
+
+[[state_machines.implementation.states]]
+id = "draft"
+label = "Write spec, contract and verification plan"
+role = "implement"
+expert = "sv.architect"
+agent_spec = ".prism/agents/sv-architect.md"
+
+[[state_machines.implementation.states]]
+id = "spec_checks"
+kind = "commands"
+label = "Check contract and plan"
+on_fail = "draft"
+timeout_secs = 300
+required_commands = [
+  "prism pack run sv contract-lint",
+  "prism pack run sv vplan-lint",
+  "prism pack run sv gen-stub --check",
+  "{{sv_env}} && {{sv_elab}}",
+]
+
+[[state_machines.implementation.states]]
+id = "spec_review"
+label = "Review the spec"
+role = "spec_review"
+expert = "sv.spec_reviewer"
+agent_spec = ".prism/agents/sv-spec-reviewer.md"
+on_fail = "draft"
+max_rounds = 3
+on_exhausted = "human"
+
+[[state_machines.implementation.states]]
+id = "approve_spec"
+kind = "human_gate"
+label = "Approve the block spec"
+on_fail = "draft"
+description = "Read spec/<block>/brief.md (one page: ports, clocks, resets, handshakes, what will be verified and how). Is this the block you want, and is every requirement in the verification plan? Reject with what to change. Everything after this step is checked against these files."
