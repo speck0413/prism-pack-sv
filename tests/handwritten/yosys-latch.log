@@ -1,0 +1,16 @@
+-- Running command `read_verilog -sv tests/fixtures/rtl/latch.sv; synth -top latch; check -assert; stat' --
+
+1. Executing Verilog-2005 frontend: tests/fixtures/rtl/latch.sv
+tests/fixtures/rtl/latch.sv:7: Warning: Identifier `\valid_w' is implicitly declared.
+Warning: Latch inferred for signal `\latch.q' from always_comb process `\latch.$proc$tests/fixtures/rtl/latch.sv:7$1'.
+Warning: found logic loop in module top:
+Warning: Wire top.\unused is used but has no driver.
+Warning: Resizing cell port top.u1.A from 8 bits to 4 bits.
+
+=== latch ===
+
+   Number of wires:                  3
+   Number of cells:                  2
+     $_DLATCH_P_                     1
+
+ERROR: Found and reported 2 problems.

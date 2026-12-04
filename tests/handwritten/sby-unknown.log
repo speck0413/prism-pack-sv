@@ -1,0 +1,3 @@
+SBY 10:10:00 [fifo_prove] engine_0: smtbmc
+SBY 10:14:00 [fifo_prove] engine_0.induction: ##   0:04:00  Timeout.
+SBY 10:14:00 [fifo_prove] DONE (UNKNOWN, rc=4)

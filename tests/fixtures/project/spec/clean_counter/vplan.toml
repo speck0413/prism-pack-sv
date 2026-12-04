@@ -1,0 +1,27 @@
+[[items]]
+id = "V1"
+requirement = "R1"
+method = "assert"
+name = "a_reset_zero"
+stage = "block"
+
+[[items]]
+id = "V2"
+requirement = "R2"
+method = "directed"
+name = "t_count_up"
+stage = "block"
+
+[[items]]
+id = "V3"
+requirement = "R2"
+method = "cover"
+name = "c_wrap"
+stage = "block"
+
+[[items]]
+id = "V4"
+requirement = "R3"
+method = "assert"
+name = "a_hold"
+stage = "block"

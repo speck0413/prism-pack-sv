@@ -1,0 +1,13 @@
+UVM_INFO @ 0: reporter [RNTST] Running test fifo_smoke_test...
+UVM_INFO tb/fifo/fifo_scoreboard.sv(88) @ 1200: uvm_test_top.env.sb [SB] checked 12 items
+UVM_ERROR tb/fifo/fifo_scoreboard.sv(104) @ 1350: uvm_test_top.env.sb [MISMATCH] expected 8'h4a got 8'h4b
+UVM_ERROR tb/fifo/fifo_scoreboard.sv(104) @ 1400: uvm_test_top.env.sb [MISMATCH] expected 8'h4c got 8'h00
+UVM_FATAL tb/fifo/fifo_driver.sv(31) @ 5000: uvm_test_top.env.drv [TIMEOUT] no ready for 1000 cycles
+
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :   14
+UVM_WARNING :    0
+UVM_ERROR :    3
+UVM_FATAL :    1

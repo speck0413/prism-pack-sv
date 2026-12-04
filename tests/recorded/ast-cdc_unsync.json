@@ -1,0 +1,335 @@
+{
+  "design": {
+    "name": "$root",
+    "kind": "Root",
+    "addr": 4664873066304,
+    "members": [
+      {
+        "name": "",
+        "kind": "CompilationUnit",
+        "addr": 4664880476624
+      },
+      {
+        "name": "cdc_unsync",
+        "kind": "Instance",
+        "addr": 4664880477480,
+        "body": {
+          "name": "cdc_unsync",
+          "kind": "InstanceBody",
+          "addr": 4664880476896,
+          "members": [
+            {
+              "name": "clk_a",
+              "kind": "Port",
+              "addr": 4664880477616,
+              "type": "logic",
+              "direction": "In",
+              "internalSymbol": "4664880477736 clk_a"
+            },
+            {
+              "name": "clk_a",
+              "kind": "Net",
+              "addr": 4664880477736,
+              "type": "logic",
+              "netType": {
+                "name": "wire",
+                "kind": "NetType",
+                "addr": 4664873064064,
+                "type": "logic"
+              }
+            },
+            {
+              "name": "clk_b",
+              "kind": "Port",
+              "addr": 4664880477896,
+              "type": "logic",
+              "direction": "In",
+              "internalSymbol": "4664880478016 clk_b"
+            },
+            {
+              "name": "clk_b",
+              "kind": "Net",
+              "addr": 4664880478016,
+              "type": "logic",
+              "netType": {
+                "name": "wire",
+                "kind": "NetType",
+                "addr": 4664873064064,
+                "type": "logic"
+              }
+            },
+            {
+              "name": "rst_n",
+              "kind": "Port",
+              "addr": 4664880478176,
+              "type": "logic",
+              "direction": "In",
+              "internalSymbol": "4664880478296 rst_n"
+            },
+            {
+              "name": "rst_n",
+              "kind": "Net",
+              "addr": 4664880478296,
+              "type": "logic",
+              "netType": {
+                "name": "wire",
+                "kind": "NetType",
+                "addr": 4664873064064,
+                "type": "logic"
+              }
+            },
+            {
+              "name": "start",
+              "kind": "Port",
+              "addr": 4664880478456,
+              "type": "logic",
+              "direction": "In",
+              "internalSymbol": "4664880478576 start"
+            },
+            {
+              "name": "start",
+              "kind": "Net",
+              "addr": 4664880478576,
+              "type": "logic",
+              "netType": {
+                "name": "wire",
+                "kind": "NetType",
+                "addr": 4664873064064,
+                "type": "logic"
+              }
+            },
+            {
+              "name": "seen_b",
+              "kind": "Port",
+              "addr": 4664880478736,
+              "type": "logic",
+              "direction": "Out",
+              "internalSymbol": "4664880478856 seen_b"
+            },
+            {
+              "name": "seen_b",
+              "kind": "Variable",
+              "addr": 4664880478856,
+              "type": "logic",
+              "lifetime": "Static"
+            },
+            {
+              "name": "flag_a",
+              "kind": "Variable",
+              "addr": 4664880477136,
+              "type": "logic",
+              "lifetime": "Static"
+            },
+            {
+              "name": "",
+              "kind": "ProceduralBlock",
+              "addr": 4664880477272,
+              "procedureKind": "AlwaysFF",
+              "body": {
+                "kind": "Timed",
+                "timing": {
+                  "kind": "EventList",
+                  "events": [
+                    {
+                      "kind": "SignalEvent",
+                      "expr": {
+                        "kind": "NamedValue",
+                        "type": "logic",
+                        "symbol": "4664880477736 clk_a"
+                      },
+                      "edge": "PosEdge"
+                    },
+                    {
+                      "kind": "SignalEvent",
+                      "expr": {
+                        "kind": "NamedValue",
+                        "type": "logic",
+                        "symbol": "4664880478296 rst_n"
+                      },
+                      "edge": "NegEdge"
+                    }
+                  ]
+                },
+                "stmt": {
+                  "kind": "Block",
+                  "blockKind": "Sequential",
+                  "body": {
+                    "kind": "Conditional",
+                    "conditions": [
+                      {
+                        "expr": {
+                          "kind": "UnaryOp",
+                          "type": "logic",
+                          "op": "LogicalNot",
+                          "operand": {
+                            "kind": "NamedValue",
+                            "type": "logic",
+                            "symbol": "4664880478296 rst_n"
+                          }
+                        }
+                      }
+                    ],
+                    "check": "None",
+                    "ifTrue": {
+                      "kind": "ExpressionStatement",
+                      "expr": {
+                        "kind": "Assignment",
+                        "type": "logic",
+                        "left": {
+                          "kind": "NamedValue",
+                          "type": "logic",
+                          "symbol": "4664880477136 flag_a"
+                        },
+                        "right": {
+                          "kind": "Conversion",
+                          "type": "logic",
+                          "operand": {
+                            "kind": "IntegerLiteral",
+                            "type": "bit[0:0]",
+                            "value": "1'b0",
+                            "constant": "1'b0"
+                          },
+                          "constant": "1'b0"
+                        },
+                        "isNonBlocking": true
+                      }
+                    },
+                    "ifFalse": {
+                      "kind": "ExpressionStatement",
+                      "expr": {
+                        "kind": "Assignment",
+                        "type": "logic",
+                        "left": {
+                          "kind": "NamedValue",
+                          "type": "logic",
+                          "symbol": "4664880477136 flag_a"
+                        },
+                        "right": {
+                          "kind": "NamedValue",
+                          "type": "logic",
+                          "symbol": "4664880478576 start"
+                        },
+                        "isNonBlocking": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "",
+              "kind": "ProceduralBlock",
+              "addr": 4664880477376,
+              "procedureKind": "AlwaysFF",
+              "body": {
+                "kind": "Timed",
+                "timing": {
+                  "kind": "EventList",
+                  "events": [
+                    {
+                      "kind": "SignalEvent",
+                      "expr": {
+                        "kind": "NamedValue",
+                        "type": "logic",
+                        "symbol": "4664880478016 clk_b"
+                      },
+                      "edge": "PosEdge"
+                    },
+                    {
+                      "kind": "SignalEvent",
+                      "expr": {
+                        "kind": "NamedValue",
+                        "type": "logic",
+                        "symbol": "4664880478296 rst_n"
+                      },
+                      "edge": "NegEdge"
+                    }
+                  ]
+                },
+                "stmt": {
+                  "kind": "Block",
+                  "blockKind": "Sequential",
+                  "body": {
+                    "kind": "Conditional",
+                    "conditions": [
+                      {
+                        "expr": {
+                          "kind": "UnaryOp",
+                          "type": "logic",
+                          "op": "LogicalNot",
+                          "operand": {
+                            "kind": "NamedValue",
+                            "type": "logic",
+                            "symbol": "4664880478296 rst_n"
+                          }
+                        }
+                      }
+                    ],
+                    "check": "None",
+                    "ifTrue": {
+                      "kind": "ExpressionStatement",
+                      "expr": {
+                        "kind": "Assignment",
+                        "type": "logic",
+                        "left": {
+                          "kind": "NamedValue",
+                          "type": "logic",
+                          "symbol": "4664880478856 seen_b"
+                        },
+                        "right": {
+                          "kind": "Conversion",
+                          "type": "logic",
+                          "operand": {
+                            "kind": "IntegerLiteral",
+                            "type": "bit[0:0]",
+                            "value": "1'b0",
+                            "constant": "1'b0"
+                          },
+                          "constant": "1'b0"
+                        },
+                        "isNonBlocking": true
+                      }
+                    },
+                    "ifFalse": {
+                      "kind": "ExpressionStatement",
+                      "expr": {
+                        "kind": "Assignment",
+                        "type": "logic",
+                        "left": {
+                          "kind": "NamedValue",
+                          "type": "logic",
+                          "symbol": "4664880478856 seen_b"
+                        },
+                        "right": {
+                          "kind": "NamedValue",
+                          "type": "logic",
+                          "symbol": "4664880477136 flag_a"
+                        },
+                        "isNonBlocking": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "definition": "4664879310336 cdc_unsync"
+        },
+        "connections": [
+        ]
+      }
+    ]
+  },
+  "definitions": [
+    {
+      "name": "cdc_unsync",
+      "kind": "Definition",
+      "addr": 4664879310336,
+      "defaultNetType": "4664873064064 wire",
+      "definitionKind": "Module",
+      "defaultLifetime": "Static",
+      "unconnectedDrive": "None",
+      "cellDefine": false
+    }
+  ]
+}

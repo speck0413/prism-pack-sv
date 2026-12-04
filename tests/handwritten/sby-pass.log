@@ -1,0 +1,4 @@
+SBY 10:04:24 [fifo_bmc] engine_0: smtbmc
+SBY 10:04:25 [fifo_bmc] engine_0.basecase: ##   0:00:00  Checking assertions in step 3..
+SBY 10:04:25 [fifo_bmc] summary: engine_0 (smtbmc) returned pass for basecase
+SBY 10:04:25 [fifo_bmc] DONE (PASS, rc=0)

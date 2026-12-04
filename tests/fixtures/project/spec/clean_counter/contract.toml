@@ -1,0 +1,38 @@
+block = "clean_counter"
+
+[[clocks]]
+name = "clk"
+
+[[resets]]
+name = "rst_n"
+polarity = "low"
+kind = "async"
+
+[[ports]]
+name = "clk"
+dir = "in"
+width = 1
+clock = "clk"
+
+[[ports]]
+name = "rst_n"
+dir = "in"
+width = 1
+clock = "async"
+
+[[ports]]
+name = "en"
+dir = "in"
+width = 1
+clock = "clk"
+
+[[ports]]
+name = "count"
+dir = "out"
+width = 4
+clock = "clk"
+reset_value = "4'd0"
+
+[budget]
+freq_mhz = 500
+area_kge = 0.1

@@ -1,0 +1,47 @@
+block = "cdc_unsync"
+
+[[clocks]]
+name = "clk_a"
+
+[[clocks]]
+name = "clk_b"
+
+[[resets]]
+name = "rst_n"
+polarity = "low"
+kind = "async"
+
+[[ports]]
+name = "clk_a"
+dir = "in"
+width = 1
+clock = "clk_a"
+
+[[ports]]
+name = "clk_b"
+dir = "in"
+width = 1
+clock = "clk_b"
+
+[[ports]]
+name = "rst_n"
+dir = "in"
+width = 1
+clock = "async"
+
+[[ports]]
+name = "start"
+dir = "in"
+width = 1
+clock = "clk_a"
+
+[[ports]]
+name = "seen_b"
+dir = "out"
+width = 1
+clock = "clk_b"
+reset_value = "1'b0"
+
+[budget]
+freq_mhz = 400
+area_kge = 0.05

@@ -1,0 +1,266 @@
+{
+  "design": {
+    "name": "$root",
+    "kind": "Root",
+    "addr": 6504192810816,
+    "members": [
+      {
+        "name": "",
+        "kind": "CompilationUnit",
+        "addr": 6504200221136
+      },
+      {
+        "name": "hier_top",
+        "kind": "Instance",
+        "addr": 6504200221712,
+        "body": {
+          "name": "hier_top",
+          "kind": "InstanceBody",
+          "addr": 6504200221408,
+          "members": [
+            {
+              "name": "clk",
+              "kind": "Port",
+              "addr": 6504200221848,
+              "type": "logic",
+              "direction": "In",
+              "internalSymbol": "6504200221968 clk"
+            },
+            {
+              "name": "clk",
+              "kind": "Net",
+              "addr": 6504200221968,
+              "type": "logic",
+              "netType": {
+                "name": "wire",
+                "kind": "NetType",
+                "addr": 6504192808576,
+                "type": "logic"
+              }
+            },
+            {
+              "name": "din",
+              "kind": "Port",
+              "addr": 6504200222128,
+              "type": "logic[7:0]",
+              "direction": "In",
+              "internalSymbol": "6504200222248 din"
+            },
+            {
+              "name": "din",
+              "kind": "Net",
+              "addr": 6504200222248,
+              "type": "logic[7:0]",
+              "netType": {
+                "name": "wire",
+                "kind": "NetType",
+                "addr": 6504192808576,
+                "type": "logic"
+              }
+            },
+            {
+              "name": "dout",
+              "kind": "Port",
+              "addr": 6504200222408,
+              "type": "logic[7:0]",
+              "direction": "Out",
+              "internalSymbol": "6504200222528 dout"
+            },
+            {
+              "name": "dout",
+              "kind": "Variable",
+              "addr": 6504200222528,
+              "type": "logic[7:0]",
+              "lifetime": "Static"
+            },
+            {
+              "name": "u_leaf",
+              "kind": "Instance",
+              "addr": 6504200222688,
+              "body": {
+                "name": "hier_leaf",
+                "kind": "InstanceBody",
+                "addr": 6504200222816,
+                "members": [
+                  {
+                    "name": "clk",
+                    "kind": "Port",
+                    "addr": 6504200223752,
+                    "type": "logic",
+                    "direction": "In",
+                    "internalSymbol": "6504200223872 clk"
+                  },
+                  {
+                    "name": "clk",
+                    "kind": "Net",
+                    "addr": 6504200223872,
+                    "type": "logic",
+                    "netType": {
+                      "name": "wire",
+                      "kind": "NetType",
+                      "addr": 6504192808576,
+                      "type": "logic"
+                    }
+                  },
+                  {
+                    "name": "d",
+                    "kind": "Port",
+                    "addr": 6504200224032,
+                    "type": "logic[7:0]",
+                    "direction": "In",
+                    "internalSymbol": "6504200224152 d"
+                  },
+                  {
+                    "name": "d",
+                    "kind": "Net",
+                    "addr": 6504200224152,
+                    "type": "logic[7:0]",
+                    "netType": {
+                      "name": "wire",
+                      "kind": "NetType",
+                      "addr": 6504192808576,
+                      "type": "logic"
+                    }
+                  },
+                  {
+                    "name": "q",
+                    "kind": "Port",
+                    "addr": 6504200224312,
+                    "type": "logic[7:0]",
+                    "direction": "Out",
+                    "internalSymbol": "6504200224432 q"
+                  },
+                  {
+                    "name": "q",
+                    "kind": "Variable",
+                    "addr": 6504200224432,
+                    "type": "logic[7:0]",
+                    "lifetime": "Static"
+                  },
+                  {
+                    "name": "",
+                    "kind": "ProceduralBlock",
+                    "addr": 6504200223056,
+                    "procedureKind": "AlwaysFF",
+                    "body": {
+                      "kind": "Timed",
+                      "timing": {
+                        "kind": "SignalEvent",
+                        "expr": {
+                          "kind": "NamedValue",
+                          "type": "logic",
+                          "symbol": "6504200223872 clk"
+                        },
+                        "edge": "PosEdge"
+                      },
+                      "stmt": {
+                        "kind": "ExpressionStatement",
+                        "expr": {
+                          "kind": "Assignment",
+                          "type": "logic[7:0]",
+                          "left": {
+                            "kind": "NamedValue",
+                            "type": "logic[7:0]",
+                            "symbol": "6504200224432 q"
+                          },
+                          "right": {
+                            "kind": "NamedValue",
+                            "type": "logic[7:0]",
+                            "symbol": "6504200224152 d"
+                          },
+                          "isNonBlocking": true
+                        }
+                      }
+                    }
+                  }
+                ],
+                "definition": "6504199054848 hier_leaf"
+              },
+              "connections": [
+                {
+                  "port": {
+                    "name": "clk",
+                    "kind": "Port",
+                    "addr": 6504200223752,
+                    "type": "logic",
+                    "direction": "In",
+                    "internalSymbol": "6504200223872 clk"
+                  },
+                  "expr": {
+                    "kind": "NamedValue",
+                    "type": "logic",
+                    "symbol": "6504200221968 clk"
+                  }
+                },
+                {
+                  "port": {
+                    "name": "d",
+                    "kind": "Port",
+                    "addr": 6504200224032,
+                    "type": "logic[7:0]",
+                    "direction": "In",
+                    "internalSymbol": "6504200224152 d"
+                  },
+                  "expr": {
+                    "kind": "NamedValue",
+                    "type": "logic[7:0]",
+                    "symbol": "6504200222248 din"
+                  }
+                },
+                {
+                  "port": {
+                    "name": "q",
+                    "kind": "Port",
+                    "addr": 6504200224312,
+                    "type": "logic[7:0]",
+                    "direction": "Out",
+                    "internalSymbol": "6504200224432 q"
+                  },
+                  "expr": {
+                    "kind": "Assignment",
+                    "type": "logic[7:0]",
+                    "left": {
+                      "kind": "NamedValue",
+                      "type": "logic[7:0]",
+                      "symbol": "6504200222528 dout"
+                    },
+                    "right": {
+                      "kind": "EmptyArgument",
+                      "type": "logic[7:0]"
+                    },
+                    "isNonBlocking": false
+                  }
+                }
+              ]
+            }
+          ],
+          "definition": "6504199055616 hier_top"
+        },
+        "connections": [
+        ]
+      }
+    ]
+  },
+  "definitions": [
+    {
+      "name": "hier_leaf",
+      "kind": "Definition",
+      "addr": 6504199054848,
+      "defaultNetType": "6504192808576 wire",
+      "definitionKind": "Module",
+      "defaultLifetime": "Static",
+      "unconnectedDrive": "None",
+      "cellDefine": false
+    },
+    {
+      "name": "hier_top",
+      "kind": "Definition",
+      "addr": 6504199055616,
+      "defaultNetType": "6504192808576 wire",
+      "definitionKind": "Module",
+      "defaultLifetime": "Static",
+      "unconnectedDrive": "None",
+      "cellDefine": false
+    }
+  ]
+}

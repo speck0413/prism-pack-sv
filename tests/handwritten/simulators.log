@@ -1,0 +1,8 @@
+xmsim: *E,ASRTST (tb/fifo_sva.sv,57): (time 4500 NS) Assertion tb.dut.a_no_overflow has failed
+xmsim: *F,TBERR (tb/fifo_tb.sv,12): scoreboard queue underflow
+** Error: Assertion error.
+    Time: 3200 ns  Scope: tb.dut.a_stable File: tb/fifo_sva.sv Line: 61
+** Fatal: (vsim-3421) Value 5 is out of range 0 to 3.
+Error: "tb/fifo_sva.sv", 70: tb.dut.a_resp: started at 6000ns failed at 6100ns
+	Offending 'ack'
+Simulation timeout reached at 10000000 ns
