@@ -212,7 +212,6 @@ ask = "How do you lint? A command (SpyGlass, Ascent, Questa Lint, a Makefile tar
 kind = "commands"
 required = false
 default = "bundled Verible"
-digest_kind = "log"
 
 [[questions]]
 key = "sv_elab"
@@ -221,7 +220,6 @@ kind = "commands"
 also_sets = ["sv_tb_compile"]
 required = false
 default = "bundled slang"
-digest_kind = "log"
 
 [[questions]]
 key = "sv_cdc"
@@ -320,7 +318,7 @@ patterns = [
 ]
 message = "Inline lint suppressions are not allowed. Fix the finding, or ask a person to add a waiver to waivers/."
 
-# --- Evidence per step: files the digest reads and the ticket's Details lists. -----------------
+# --- Evidence per step: the files each step leaves behind, for people and agents to read. ------
 
 [evidence."sv-spec.draft"]
 files = ["spec/<block>/uarch.md", "spec/<block>/contract.toml", "spec/<block>/vplan.toml", "spec/<block>/brief.md", "rtl/<block>/<block>_stub.sv"]
@@ -330,22 +328,16 @@ files = [".prism/sv/evidence/contract-lint.json", ".prism/sv/evidence/vplan-lint
 files = ["tb/<block>/**", "formal/<block>/**", ".prism/sv/evidence/vplan-check.json"]
 [evidence."sv-block.lint"]
 files = ["build/sv/<block>/lint.log"]
-digest = "log"
 [evidence."sv-block.elaborate"]
 files = ["build/sv/<block>/elab.log", "build/sv/<block>/ast.json"]
-digest = "log"
 [evidence."sv-block.synth_check"]
 files = [".prism/sv/evidence/synth_check.json"]
-digest = "evidence"
 [evidence."sv-block.cdc"]
 files = [".prism/sv/evidence/single-domain-check.json"]
-digest = "evidence"
 [evidence."sv-block.bringup"]
 files = ["build/sv/<block>/sim.log"]
-digest = "log"
 [evidence."sv-block.formal"]
 files = ["build/sv/<block>/formal.log", ".prism/sv/evidence/formal.json"]
-digest = "log"
 [evidence."sv-block.qualify_bench"]
 files = ["build/sv/<block>/mutants/*/DESCRIPTION"]
 [evidence."sv-block-mc.cdc"]
@@ -356,7 +348,6 @@ files = ["spec/<block>/escapes.md"]
 files = ["build/sv/top/connect.txt"]
 [evidence."sv-regression.smoke"]
 files = [".prism/sv/launch-brief.md"]
-digest = "brief"
 [evidence."sv-regression.readback"]
 files = ["verif/reports/readback.json"]
 [evidence."sv-signoff.checklist"]
@@ -380,61 +371,3 @@ used_by = "sv_elab, sv_tb_compile"
 tool = "verilator"
 blocking = false
 note = "Optional extra lint (`verilator --lint-only -Wall`). The pack never bundles Verilator."
-
-# --- Fixtures for `prism pack check`: real tool logs recorded from slang, Verible and Verilator on the
-# seeded-bug designs in tests/fixtures/rtl (copies in fixtures/, which scripts/package.sh ships). ---
-[[fixture]]
-name = "a slang elaboration of the clean counter"
-kind = "log"
-path = "fixtures/clean-slang.log"
-exit_code = 0
-expect = "clean"
-
-[[fixture]]
-name = "a passing Verilator simulation"
-kind = "log"
-path = "fixtures/clean-sim.log"
-exit_code = 0
-expect = "clean"
-
-[[fixture]]
-name = "a passing evidence file"
-kind = "evidence"
-path = "fixtures/clean-evidence.json"
-exit_code = 0
-expect = "clean"
-
-[[fixture]]
-name = "seeded bug: an undeclared identifier (slang error, exit code 0)"
-kind = "log"
-path = "fixtures/seeded-undeclared-slang.log"
-exit_code = 0
-expect = "findings"
-
-[[fixture]]
-name = "seeded bug: an inferred latch (slang warning)"
-kind = "log"
-path = "fixtures/seeded-latch-slang.log"
-exit_code = 0
-expect = "findings"
-
-[[fixture]]
-name = "seeded bug: an incomplete case (Verible lint)"
-kind = "log"
-path = "fixtures/seeded-verible.log"
-exit_code = 0
-expect = "findings"
-
-[[fixture]]
-name = "seeded bug: a failing assertion in simulation"
-kind = "log"
-path = "fixtures/seeded-sim-fail.log"
-exit_code = 0
-expect = "findings"
-
-[[fixture]]
-name = "seeded bug: a failed CDC evidence file"
-kind = "evidence"
-path = "fixtures/seeded-evidence.json"
-exit_code = 0
-expect = "findings"

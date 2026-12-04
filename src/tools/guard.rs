@@ -237,9 +237,7 @@ pub fn launch_brief(ctx: &Ctx) -> Value {
         }
         n += 1;
     }
-    if smoke.is_none() {
-        out.push_str("\nNo smoke measurements were found (.prism/sv/smoke.toml), so the digest will give no estimate.\n");
-    }
+    out.push_str(&format!("\n## Estimate\n\n{}\n", estimate(smoke.as_ref())));
     let path = ctx.root.join(".prism/sv/launch-brief.md");
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -261,5 +259,46 @@ pub fn launch_brief(ctx: &Ctx) -> Value {
         0,
         format!("wrote .prism/sv/launch-brief.md ({n} gate(s))\n"),
         "",
+    )
+}
+
+/// Machine time and disk of the long run, scaled from the smoke run's measurements. With a
+/// number missing it says which: an estimate is never invented.
+pub fn estimate(smoke: Option<&toml::Table>) -> String {
+    let num = |k: &str| -> Option<f64> {
+        match smoke?.get(k)? {
+            toml::Value::Integer(i) => Some(*i as f64),
+            toml::Value::Float(f) => Some(*f),
+            toml::Value::String(s) => s.split_whitespace().next()?.parse().ok(),
+            _ => None,
+        }
+        .filter(|v| *v > 0.0)
+    };
+    let need = [
+        "smoke_seconds",
+        "smoke_cycles",
+        "long_cycles",
+        "tests",
+        "seeds",
+    ];
+    let missing: Vec<&str> = need.into_iter().filter(|k| num(k).is_none()).collect();
+    if !missing.is_empty() {
+        return format!(
+            "none: .prism/sv/smoke.toml does not give {} (the smoke run must report them)",
+            missing.join(", ")
+        );
+    }
+    let v = |k: &str| num(k).unwrap_or(0.0);
+    let (ss, sc, lc) = (v("smoke_seconds"), v("smoke_cycles"), v("long_cycles"));
+    let (tests, seeds) = (v("tests"), v("seeds"));
+    let jobs = num("parallel_jobs").filter(|j| *j >= 1.0).unwrap_or(1.0);
+    let runs = tests * seeds;
+    let hours = ss / sc * lc * runs / jobs / 3600.0;
+    let disk = match num("smoke_disk_mb") {
+        Some(d) => format!("about {:.1} GB of disk", d * (lc / sc) * runs / 1024.0),
+        None => "no disk estimate (smoke_disk_mb is missing)".to_string(),
+    };
+    format!(
+        "about {hours:.1} hour(s) of machine time; {disk}. Basis: {ss} s for {sc} cycles in the smoke run, scaled to {lc} cycles x {tests} tests x {seeds} seeds = {runs} runs over {jobs} parallel job(s); assumes the smoke test is typical and run time scales with cycles."
     )
 }

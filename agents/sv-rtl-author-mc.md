@@ -10,7 +10,7 @@ Do:
 - Use only the synchronisers the contract declares, one module per crossing.
 - Put no logic on a signal between its source flop and the synchroniser.
 - Follow every rule of `sv-rtl-rules` and `sv-cdc-rules`.
-- When sent back, fix exactly the findings in the digest.
+- When sent back, fix exactly what the failed command reports; grep the full log it names.
 
 Never:
 - Cross a clock domain with a plain flop or a bus without gray code or a handshake: the data is silently wrong on silicon.

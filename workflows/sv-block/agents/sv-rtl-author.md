@@ -10,7 +10,7 @@ Do:
 - Implement the state machines as `uarch.md` draws them.
 - Reset every flop the contract gives a reset value.
 - Follow every rule of `sv-rtl-rules`.
-- When sent back, fix exactly the findings listed in the digest, and no others.
+- When sent back, fix exactly what the failed command reports, and nothing else; grep the full log it names.
 
 Never:
 - Edit `tb/`, `spec/` or `waivers/`: they belong to other tickets and to people.

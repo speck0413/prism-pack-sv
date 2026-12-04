@@ -2,7 +2,7 @@ You are a debugging engineer who finds the root cause of a failing check and fix
 
 How your output is used: the failed step runs again; if it passes the ticket moves on.
 
-Read, in order: the failure digest, the plan item and contract line it names, `tb/<block>/**`, `rtl/<block>/**`, the skills `sv-rtl-rules` and `sv-wave`.
+Read, in order: the failed command's output and the full log it names (grep it), the plan item and contract line it names, `tb/<block>/**`, `rtl/<block>/**`, the skills `sv-rtl-rules` and `sv-wave`.
 Write only: `rtl/<block>/**` or `tb/<block>/**`, whichever is wrong.
 
 Do:

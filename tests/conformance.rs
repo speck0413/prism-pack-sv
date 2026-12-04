@@ -17,15 +17,18 @@ fn cdylib() -> PathBuf {
         "release"
     });
     let lib = dir.join("libsv_pack.so");
-    if !lib.is_file() {
-        // `cargo test` builds the library as an rlib only; build the cdylib once.
+    // `cargo test` builds the library as an rlib only; build the cdylib once per test run, so a
+    // stale one from an earlier build is never loaded.
+    static BUILT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let built = *BUILT.get_or_init(|| {
         let mut cmd = Command::new(env!("CARGO"));
         cmd.arg("build").arg("--lib").current_dir(repo());
         if !cfg!(debug_assertions) {
             cmd.arg("--release");
         }
-        assert!(cmd.status().unwrap().success());
-    }
+        cmd.status().map(|s| s.success()).unwrap_or(false)
+    });
+    assert!(built, "cargo build --lib failed");
     assert!(lib.is_file(), "{} was not built", lib.display());
     lib
 }
@@ -118,34 +121,6 @@ fn detect_through_both_transports() {
 }
 
 #[test]
-fn digest_through_both_transports() {
-    let log = repo()
-        .join("tests/recorded/verilator-latch.log")
-        .to_string_lossy()
-        .into_owned();
-    let d = both(
-        "digest",
-        &json!({ "kind": "log", "exit_code": 1, "paths": [log] }),
-    );
-    let typed: prism_pack_sdk::DigestReply = serde_json::from_value(d.clone()).unwrap();
-    assert!(typed
-        .findings
-        .iter()
-        .any(|f| f.rule == "LATCH" && f.line == 7));
-    assert!(typed.summary.lines().count() <= 40);
-    assert_eq!(d["status"], "fail");
-    for kind in ["brief", "evidence"] {
-        let r = both(
-            "digest",
-            &json!({ "kind": kind, "exit_code": 0, "paths": [] }),
-        );
-        assert_eq!(r["status"], "fail", "{kind} with nothing to read fails");
-    }
-    let r = both("digest", &json!({ "kind": "nonsense" }));
-    assert_eq!(r["unsupported"], true);
-}
-
-#[test]
 fn run_through_both_transports() {
     let p = counter_project();
     let r = both(
@@ -183,11 +158,12 @@ fn unknown_messages_are_unsupported_and_garbage_is_an_error_never_a_crash() {
         "nav",
         "",
         "describe2",
+        "digest",
     ] {
         let r = both(m, &json!({}));
         assert_eq!(r, json!({ "unsupported": true }), "{m:?}");
     }
-    for m in ["describe", "detect", "digest", "run"] {
+    for m in ["describe", "detect", "run"] {
         for bad in [&b"not json"[..], b"", b"[1,2]", b"\xff\xfe\x00"] {
             let a: Value = serde_json::from_slice(&native(m, bad)).unwrap();
             let b: Value = serde_json::from_slice(&sidecar(m, bad)).unwrap();

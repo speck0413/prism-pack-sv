@@ -8,9 +8,10 @@ mistake unlikely **before** a simulation that takes hours or days.
 - Every tool is a command you configure: lint, elaboration, CDC, synthesis, formal and simulation.
   When you configure nothing, lint and elaboration use bundled Verible and slang. Verilator is
   yours; the pack never bundles it.
-- The pack never starts a tool, an agent or a model. PRISM runs every command; the pack reads
-  the output (`digest`), recognises a project (`detect`), describes itself (`describe`) and
-  answers file-only helpers (`run`).
+- The pack never starts a tool, an agent or a model. PRISM runs every command, and a gate passes
+  or fails on that command's exit code. The pack never reads a tool's log: agents grep the full
+  logs PRISM saves to disk. The pack recognises a project (`detect`), describes itself
+  (`describe`) and answers file-only helpers (`run`).
 - Prompts are markdown. Nothing a model reads is written in Rust.
 
 Version 0.1.0 is a first cut: see "Not in v0".
@@ -85,13 +86,12 @@ Cheapest check first; a check with no tool is recorded as "skipped" (never a sil
 required tool that is missing keeps its gate closed. Experts (11) and their tiers are in
 `pack.toml`; the pack names tiers (`fast`, `planning`, `high_stakes`), never models.
 
-## The four messages
+## The three messages
 
 | Message | What it does |
 |---|---|
 | `describe` | returns `pack.toml` as the manifest: experts with agent and skill files, the flows, the setup questions, planner fragments, the layer vocabulary, gate-lint patterns (inline lint suppressions are forbidden), evidence per step, bundled tools |
 | `detect` | scores a folder 0-100 with the RTL signals R1-R11 of the detection spec (bounded walk, no process started) and returns reasons and the globs plan lint uses |
-| `digest` | `kind=log`: Verible, slang, Verilator, yosys, SymbiYosys and simulator logs (UVM, Xcelium, Questa, VCS, Verilator, Icarus) become findings `{file, line, rule, severity, message}` plus a summary of at most 40 lines. `kind=brief`: the launch brief with an estimate and the numbers it rests on (no number is invented). `kind=evidence`: skipped, missing and failed checks listed by name. A non-zero exit always fails; a digest only ever makes a gate stricter (a latch, width truncation, implicit net or incomplete case is an error even when the tool exited 0) |
 | `run` | `prism pack run sv <tool>`: file-only helpers, below. Reply `{exit_code, stdout, stderr}`; `{"unsupported":true}` for `wave-slice` |
 
 ### Pack tools (`run`)
@@ -130,11 +130,10 @@ release assets, not from a publisher-signed checksum.
 pack.toml        manifest and PRISM discovery keys     src/        the native library and sidecar
 agents/ skills/  prompts (markdown)                    workflows/  the nine flows
 prompts/         planner and interview fragments       defaults/   bundled Verible and slang scripts
-tests/           fixtures with seeded bugs, recorded real tool output, hand-written samples
+tests/           fixtures with seeded bugs, recorded elaborated designs (AST JSON)
 ```
 
-`cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test`. Tests cover digests
-on recorded Verilator 5.032, Verible and slang output, `detect`, the manifest, every pack tool,
-and protocol conformance through the C ABI and the sidecar. Live-tool tests skip when a tool is
-missing. `tests/handwritten/` holds yosys, SymbiYosys and commercial-simulator samples written from
-documented formats: they are not recordings.
+`cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test`. Tests cover
+`detect`, the manifest, every pack tool, protocol conformance through the C ABI and the sidecar,
+and the real tools' exit codes on the seeded-bug designs. Live-tool tests skip when a tool is
+missing.

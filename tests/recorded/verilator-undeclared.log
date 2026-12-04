@@ -1,4 +1,0 @@
-%Error: tests/fixtures/rtl/undeclared.sv:6:33: Can't find definition of variable: 'missing_sig'
-    6 |   always_ff @(posedge clk) q <= missing_sig;
-      |                                 ^~~~~~~~~~~
-%Error: Exiting due to 1 error(s)

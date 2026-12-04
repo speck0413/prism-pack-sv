@@ -10,7 +10,7 @@ rm -rf "$out"
 mkdir -p "$out"
 cp pack.toml THIRD_PARTY_LICENSES LICENSE README.md "$out/"
 cp target/release/libsv_pack.so target/release/sv-pack "$out/"
-for d in agents skills prompts workflows defaults fixtures; do cp -r "$d" "$out/$d"; done
+for d in agents skills prompts workflows defaults; do cp -r "$d" "$out/$d"; done
 if [ -d tools/bin ]; then
   mkdir -p "$out/tools"
   cp -r tools/bin "$out/tools/bin"

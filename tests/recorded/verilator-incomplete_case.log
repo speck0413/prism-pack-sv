@@ -1,6 +1,0 @@
-%Warning-CASEINCOMPLETE: tests/fixtures/rtl/incomplete_case.sv:10:5: Case values incompletely covered (example pattern 0x3)
-   10 |     case (sel)
-      |     ^~~~
-                         ... For warning description see https://verilator.org/warn/CASEINCOMPLETE?v=5.032
-                         ... Use "/* verilator lint_off CASEINCOMPLETE */" and lint_on around source to disable this message.
-%Error: Exiting due to 1 warning(s)

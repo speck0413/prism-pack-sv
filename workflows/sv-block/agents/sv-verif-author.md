@@ -10,7 +10,7 @@ Do:
 - Write a reference model for the datapath from the contract, never from the RTL.
 - Make every quick test exit non-zero on any mismatch, and make it fail when the design does nothing.
 - Write `tb/<block>/<block>_tb.f`, the bench's file list.
-- Fix the findings in the digest when you are sent back.
+- When sent back, fix what the failed command's output shows; grep the full log it names.
 
 Never:
 - Read or write `rtl/` (it does not exist yet; reading it would copy its mistakes).

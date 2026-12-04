@@ -111,25 +111,6 @@ fn skip_and_need_record_evidence_and_need_fails() {
             serde_json::from_str(&p.read(&format!(".prism/sv/evidence/{what}.json"))).unwrap();
         assert_eq!(ev["status"], "missing_tool");
     }
-    // the evidence digest reads what the tools wrote
-    let files: Vec<String> = ["formal", "simulator"]
-        .iter()
-        .map(|n| {
-            p.root()
-                .join(format!(".prism/sv/evidence/{n}.json"))
-                .to_string_lossy()
-                .into_owned()
-        })
-        .collect();
-    let d = call(
-        "digest",
-        json!({ "kind": "evidence", "exit_code": 0, "paths": files }),
-    );
-    assert_eq!(d["status"], "fail");
-    assert!(
-        d["summary"].as_str().unwrap().contains("1 skipped")
-            && d["summary"].as_str().unwrap().contains("missing_tool")
-    );
     // unsafe check names write nothing outside the evidence folder
     let r = p.run("skip", &["../../etc/x", "--reason", "r"], "rtl/b/**");
     assert_ne!(exit_code(&r), 0);
@@ -563,7 +544,7 @@ fn every_mutant_still_elaborates_when_slang_is_present() {
 }
 
 #[test]
-fn launch_brief_lists_every_skip_and_the_digest_reads_it_back() {
+fn launch_brief_lists_every_skip_and_estimates_the_long_run() {
     let p = Project::new();
     p.run(
         "skip",
@@ -585,17 +566,17 @@ fn launch_brief_lists_every_skip_and_the_digest_reads_it_back() {
         brief.contains("- formal: skipped") && brief.contains("- lint: passed"),
         "{brief}"
     );
-    let d = call(
-        "digest",
-        json!({ "kind": "brief", "exit_code": 0, "paths": [p.root().join(".prism/sv/launch-brief.md").to_string_lossy()] }),
-    );
-    assert_eq!(d["status"], "pass", "{d}");
     // 30 s / 1000 cycles * 1M cycles * 30 runs = 900,000 s = 250 h
+    assert!(brief.contains("about 250.0 hour(s)"), "{brief}");
+    assert!(brief.contains("no disk estimate"), "{brief}");
+    // a missing number is named, never invented
+    p.write(".prism/sv/smoke.toml", "smoke_seconds = 30\n");
+    ok(&p.run("launch-brief", &[], "verif/**"));
+    let brief = p.read(".prism/sv/launch-brief.md");
     assert!(
-        (d["estimate"]["hours"].as_f64().unwrap() - 250.0).abs() < 0.01,
-        "{d}"
+        brief.contains("none:") && brief.contains("long_cycles"),
+        "{brief}"
     );
-    assert!(d["summary"].as_str().unwrap().contains("skipped"));
 }
 
 #[test]
@@ -622,7 +603,6 @@ fn a_tool_that_is_not_built_never_passes() {
 fn a_bad_request_is_an_error_reply_and_never_a_panic() {
     assert!(sv_pack::handle("run", b"not json").starts_with(b"{\"error\""));
     assert!(sv_pack::handle("run", b"{}").starts_with(b"{\"error\""));
-    assert!(sv_pack::handle("digest", b"\xff\xfe").starts_with(b"{\"error\""));
     assert!(sv_pack::handle("detect", b"[]").starts_with(b"{\"error\""));
     assert_eq!(
         sv_pack::handle("nonsense", b"{}"),

@@ -19,37 +19,6 @@ pub fn call(message: &str, request: Value) -> Value {
     })
 }
 
-/// Digest a log file of the repository (`rel` is relative to the repository).
-pub fn digest_log(rel: &str, exit_code: Option<i32>) -> Value {
-    let mut req = json!({ "kind": "log", "paths": [repo().join(rel).to_string_lossy()] });
-    if let Some(c) = exit_code {
-        req["exit_code"] = json!(c);
-    }
-    call("digest", req)
-}
-
-pub fn finding_rules(reply: &Value) -> Vec<String> {
-    reply["findings"]
-        .as_array()
-        .map(|a| {
-            a.iter()
-                .map(|f| f["rule"].as_str().unwrap_or("").to_string())
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-pub fn find<'a>(reply: &'a Value, rule: &str) -> &'a Value {
-    reply["findings"]
-        .as_array()
-        .and_then(|a| a.iter().find(|f| f["rule"] == rule))
-        .unwrap_or_else(|| panic!("no finding with rule `{rule}` in {reply}"))
-}
-
-pub fn summary_lines(reply: &Value) -> usize {
-    reply["summary"].as_str().unwrap_or("").lines().count()
-}
-
 /// A scratch project folder.
 pub struct Project {
     pub dir: tempfile::TempDir,

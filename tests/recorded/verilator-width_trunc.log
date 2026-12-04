@@ -1,7 +1,0 @@
-%Warning-WIDTHTRUNC: tests/fixtures/rtl/width_trunc.sv:9:9: Operator ASSIGNDLY expects 4 bits on the Assign RHS, but Assign RHS's ADD generates 8 bits.
-                                                          : ... note: In instance 'width_trunc'
-    9 |     sum <= a + b;
-      |         ^~
-                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.032
-                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
-%Error: Exiting due to 1 warning(s)

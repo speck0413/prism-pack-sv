@@ -1,4 +1,0 @@
-ERROR: tests/fixtures/sim/tb_iverilog.sv:5: bad value 7
-       Time: 3  Scope: tb_iverilog
-FATAL: tests/fixtures/sim/tb_iverilog.sv:7: giving up
-       Time: 6  Scope: tb_iverilog
