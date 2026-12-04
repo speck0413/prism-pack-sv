@@ -66,6 +66,7 @@ pub fn scan(lines: &[&str]) -> SimScan {
     static VCS: OnceLock<Regex> = OnceLock::new();
     static VLTR: OnceLock<Regex> = OnceLock::new();
     static TIMEOUT: OnceLock<Regex> = OnceLock::new();
+    static IVL: OnceLock<Regex> = OnceLock::new();
     let mut out = SimScan::default();
 
     let add = |out: &mut SimScan, f: Finding| {
@@ -204,13 +205,33 @@ pub fn scan(lines: &[&str]) -> SimScan {
         // Verilator runtime: %Error: file.sv:12: Assertion failed in tb.dut: message
         if let Some(c) = re(
             &VLTR,
-            r"^%Error: (?P<f>[^\s:]+\.s?vh?):(?P<l>\d+):(?:\d+:)? (?P<m>(?:Assertion failed|\$error|\$fatal).*)$",
+            r"^(?:\[\d+\] )?%Error: (?P<f>[^\s:]+\.s?vh?):(?P<l>\d+):(?:\d+:)? (?P<m>(?:Assertion failed|\$error|\$fatal|Verilog \$stop).*)$",
         )
         .captures(t)
         {
             out.seen = true;
             out.other_errors += 1;
             let f = finding(&c["f"], c["l"].parse().unwrap_or(0), "ASSERT", "error", c["m"].trim());
+            add(&mut out, f);
+            continue;
+        }
+        // Icarus Verilog: ERROR: file.sv:12: message   (and FATAL:)
+        if let Some(c) = re(
+            &IVL,
+            r"^(?P<s>ERROR|FATAL):\s+(?P<f>\S+?\.s?vh?):(?P<l>\d+):\s*(?P<m>.*)$",
+        )
+        .captures(t)
+        {
+            out.seen = true;
+            out.other_errors += 1;
+            let rule = if &c["s"] == "FATAL" { "FATAL" } else { "ERROR" };
+            let f = finding(
+                &c["f"],
+                c["l"].parse().unwrap_or(0),
+                rule,
+                "error",
+                c["m"].trim(),
+            );
             add(&mut out, f);
             continue;
         }

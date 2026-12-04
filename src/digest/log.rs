@@ -64,6 +64,7 @@ fn parse_line(line: &str) -> Option<(&'static str, Finding)> {
     static SBY_DONE: OnceLock<Regex> = OnceLock::new();
     static SBY_COVER: OnceLock<Regex> = OnceLock::new();
     static SRCREF: OnceLock<Regex> = OnceLock::new();
+    static SIMLIKE: OnceLock<Regex> = OnceLock::new();
 
     // slang: file:line:col: error|warning: message [-Wname]
     if let Some(c) = re(
@@ -121,6 +122,9 @@ fn parse_line(line: &str) -> Option<(&'static str, Finding)> {
         let msg = c["m"].trim();
         if msg.starts_with("Exiting due to") {
             return None; // the tool's own tally; the exit code already says it
+        }
+        if msg.starts_with("Assertion failed") || msg.starts_with("Verilog $") {
+            return None; // a run-time failure: the simulator parser reads it
         }
         let rule = c.name("r").map_or("ERROR", |m| m.as_str());
         let file = c.name("f").map_or("", |m| m.as_str());
@@ -200,6 +204,10 @@ fn parse_line(line: &str) -> Option<(&'static str, Finding)> {
     }
     // yosys: Warning: message / ERROR: message
     if let Some(c) = re(&YOSYS, r"^(?P<s>Warning|ERROR): (?P<m>.*)$").captures(line) {
+        // `ERROR: file.sv:5: message` is a simulator's own failure line, not yosys.
+        if re(&SIMLIKE, r"^\S+\.s?vh?:\d+:").is_match(&c["m"]) {
+            return None;
+        }
         let (rule, sev) = yosys_rule(&c["s"], &c["m"]);
         // Latch and process messages carry the source position: `$proc$file.sv:7$1`.
         let (file, l) = re(&SRCREF, r"([\w./-]+\.(?:sv|v|svh)):(\d+)")
@@ -297,6 +305,11 @@ pub fn digest(
     }
     let sim_result = sim::scan(&lines);
     findings.extend(sim_result.findings.iter().cloned());
+    // The Verilator runtime and a simulator line can be read by both parsers: keep one.
+    let mut seen = std::collections::BTreeSet::new();
+    findings.retain(|f| {
+        f.rule == "exit_code" || seen.insert((f.file.clone(), f.line, f.message.clone()))
+    });
 
     let mut head = Vec::new();
     let mut names: Vec<String> = tools.keys().map(|s| s.to_string()).collect();

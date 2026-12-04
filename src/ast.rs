@@ -20,8 +20,9 @@ pub struct Flop {
     pub clock: String,
     /// Names of the other edge events (asynchronous resets).
     pub async_events: Vec<String>,
-    pub assigned: BTreeSet<String>,
-    pub read: BTreeSet<String>,
+    /// Each assignment of the block: the variable written and everything that decides or feeds
+    /// it (the right-hand side and the conditions around it).
+    pub edges: Vec<(String, BTreeSet<String>)>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -78,39 +79,47 @@ fn collect_names(v: &Value, out: &mut BTreeSet<String>) {
     }
 }
 
-/// Collect assignments: the names on the left go to `assigned`, the names on the right and in
-/// every condition go to `read`.
-fn collect_assignments(v: &Value, assigned: &mut BTreeSet<String>, read: &mut BTreeSet<String>) {
+/// Collect assignments with the conditions that guard them.
+fn collect_assignments(
+    v: &Value,
+    ctx: &BTreeSet<String>,
+    edges: &mut Vec<(String, BTreeSet<String>)>,
+) {
     match v {
         Value::Object(map) => {
-            if map.get("kind").and_then(Value::as_str) == Some("Assignment") {
+            let kind = map.get("kind").and_then(Value::as_str);
+            if kind == Some("Assignment") {
+                let mut lefts = BTreeSet::new();
                 if let Some(l) = map.get("left") {
-                    collect_names(l, assigned);
+                    collect_names(l, &mut lefts);
                 }
+                let mut reads = ctx.clone();
                 if let Some(r) = map.get("right") {
-                    collect_names(r, read);
+                    collect_names(r, &mut reads);
+                }
+                for l in lefts {
+                    edges.push((l, reads.clone()));
                 }
                 return;
             }
-            if map.get("kind").and_then(Value::as_str) == Some("Conditional") {
+            let mut inner = ctx.clone();
+            if kind == Some("Conditional") {
                 if let Some(c) = map.get("conditions") {
-                    collect_names(c, read);
+                    collect_names(c, &mut inner);
                 }
             }
-            if map.get("kind").and_then(Value::as_str) == Some("Case") {
+            if kind == Some("Case") {
                 if let Some(c) = map.get("expr") {
-                    collect_names(c, read);
+                    collect_names(c, &mut inner);
                 }
             }
             for (k, child) in map {
                 if !matches!(k.as_str(), "conditions" | "timing") {
-                    collect_assignments(child, assigned, read);
+                    collect_assignments(child, &inner, edges);
                 }
             }
         }
-        Value::Array(a) => a
-            .iter()
-            .for_each(|c| collect_assignments(c, assigned, read)),
+        Value::Array(a) => a.iter().for_each(|c| collect_assignments(c, ctx, edges)),
         _ => {}
     }
 }
@@ -145,7 +154,7 @@ fn flop_of(block: &Value) -> Option<Flop> {
         async_events: rest.to_vec(),
         ..Default::default()
     };
-    collect_assignments(body.get("stmt")?, &mut flop.assigned, &mut flop.read);
+    collect_assignments(body.get("stmt")?, &BTreeSet::new(), &mut flop.edges);
     Some(flop)
 }
 
@@ -262,22 +271,22 @@ pub struct Crossing {
 pub fn crossings(m: &Module) -> Vec<Crossing> {
     let mut domain: BTreeMap<&str, &str> = BTreeMap::new();
     for f in &m.flops {
-        for a in &f.assigned {
+        for (a, _) in &f.edges {
             domain.insert(a.as_str(), f.clock.as_str());
         }
     }
     let mut out = BTreeSet::new();
     for f in &m.flops {
-        for r in &f.read {
-            if let Some(from) = domain.get(r.as_str()) {
-                if *from != f.clock {
-                    for a in &f.assigned {
+        for (into, reads) in &f.edges {
+            for r in reads {
+                if let Some(from) = domain.get(r.as_str()) {
+                    if *from != f.clock {
                         out.insert(Crossing {
                             module: m.name.clone(),
                             signal: r.clone(),
                             from: (*from).to_string(),
                             to: f.clock.clone(),
-                            into: a.clone(),
+                            into: into.clone(),
                         });
                     }
                 }

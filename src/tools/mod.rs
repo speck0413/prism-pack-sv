@@ -15,6 +15,9 @@ mod guard;
 mod mutants;
 mod spec;
 
+/// The inline suppressions the gates forbid (also listed in `pack.toml`).
+pub use guard::FORBIDDEN as FORBIDDEN_PATTERNS;
+
 use crate::util::{safe_name, tool_reply, Ctx};
 use prism_pack_sdk::unsupported;
 use serde_json::{json, Value};
