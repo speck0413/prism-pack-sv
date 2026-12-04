@@ -1,0 +1,8 @@
+tests/fixtures/rtl/width_trunc.sv:9:12: warning: implicit conversion truncates from 8 to 4 bits [-Wwidth-trunc]
+    sum <= a + b;
+        ~~ ^~~~~
+Top level design units:
+    width_trunc
+
+
+Build succeeded: 0 errors, 1 warning

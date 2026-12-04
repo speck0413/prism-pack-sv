@@ -1,0 +1,1 @@
+tests/fixtures/rtl/incomplete_case.sv:10:5-8: Explicitly define a default case for every case statement or add `unique` or `unique0` qualifier to the case statement. [Style: case-statements] [case-missing-default]

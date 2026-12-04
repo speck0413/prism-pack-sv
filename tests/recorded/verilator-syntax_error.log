@@ -1,0 +1,4 @@
+%Error: tests/fixtures/rtl/syntax_error.sv:8:3: syntax error, unexpected end
+    8 |   end
+      |   ^~~
+%Error: Cannot continue

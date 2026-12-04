@@ -1,0 +1,13 @@
+%Warning-DECLFILENAME: tests/fixtures/rtl/implicit_net.sv:2:8: Filename 'implicit_net' does not match MODULE name: 'leaf'
+    2 | module leaf (
+      |        ^~~~
+                       ... For warning description see https://verilator.org/warn/DECLFILENAME?v=5.032
+                       ... Use "/* verilator lint_off DECLFILENAME */" and lint_on around source to disable this message.
+%Warning-IMPLICIT: tests/fixtures/rtl/implicit_net.sv:13:29: Signal definition not found, creating implicitly: 'valid_w'
+   13 |   leaf u_leaf (.a(in_a), .y(valid_w));
+      |                             ^~~~~~~
+%Warning-UNUSEDSIGNAL: tests/fixtures/rtl/implicit_net.sv:13:29: Signal is not used: 'valid_w'
+                                                               : ... note: In instance 'implicit_net'
+   13 |   leaf u_leaf (.a(in_a), .y(valid_w));
+      |                             ^~~~~~~
+%Error: Exiting due to 3 warning(s)

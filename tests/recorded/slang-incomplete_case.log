@@ -1,0 +1,8 @@
+tests/fixtures/rtl/incomplete_case.sv:10:5: warning: 'case' missing 'default' label [-Wcase-default]
+    case (sel)
+    ^~~~
+Top level design units:
+    incomplete_case
+
+
+Build succeeded: 0 errors, 1 warning

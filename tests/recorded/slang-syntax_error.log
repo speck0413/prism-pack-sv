@@ -1,0 +1,8 @@
+tests/fixtures/rtl/syntax_error.sv:7:14: error: expected ';'
+    q <= 1'b1
+             ^
+Top level design units:
+    syntax_error
+
+
+Build failed: 1 error, 0 warnings
